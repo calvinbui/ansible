@@ -462,8 +462,7 @@ cards:
                 const carLimit = num('number.garage_zeekr_7x_awd_charging_limit', 0);
                 let carNeededKwh =
                   hass.states['device_tracker.garage_zeekr_7x_awd_location']?.state === 'home' &&
-                  hass.states['binary_sensor.garage_zeekr_7x_awd_plugged_in']?.state === 'on' &&
-                  hass.states['input_boolean.zeekr_pause_solar_charging']?.state !== 'on'
+                  hass.states['binary_sensor.garage_zeekr_7x_awd_plugged_in']?.state === 'on'
                     ? Math.max(carLimit - carLevel, 0) / 0.9
                     : 0;
 
@@ -690,12 +689,6 @@ cards:
       -
         type: entities
         entities:
-          -
-            entity: input_boolean.zeekr_pause_solar_charging
-            name: Pause Car Solar Charging
-            icon: mdi:car-off
-          -
-            type: section
           -
             type: custom:multiple-entity-row
             name: Electricity Bill Today ($)
