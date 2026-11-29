@@ -18,7 +18,8 @@
   average drop (an error there only moves export between nights), while the morning low-point check
   uses the largest drop so a heavy night never reaches SOC min. Both fall back to the heaviest
   night's load.
-  Car: when the Zeekr is at least 10 points below its charge limit, the plan also charges it at
+  Car: when the Zeekr is at least 10 points below its charge limit and solar charging is not paused
+  (input_boolean.zeekr_pause_solar_charging), the plan also charges it at
   2.3 kW between sunrise and sunset whenever solar covers the house plus the car (the same rule the
   Zeekr stop automation enforces), until it has the energy to reach its limit (100 kWh pack, 90%
   charger efficiency). This holds back export so the battery still fills by 17:00 with the car
@@ -43,6 +44,7 @@
   {%- set car_limit = states('number.garage_zeekr_7x_awd_charging_limit') | float(none) %}
   {%- set car_needed = ((car_limit - car_level) / 100 * 100 / 0.9)
                        if car_level is not none and car_limit is not none and car_limit - car_level >= 10
+                          and not is_state('input_boolean.zeekr_pause_solar_charging', 'on')
                        else 0 %}
   {%- set start = as_timestamp(today_at('21:00')) %}
   {%- set rise = as_timestamp(state_attr('sun.sun', 'next_rising'), 0) %}
