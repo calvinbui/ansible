@@ -84,6 +84,8 @@
     {
       matchPackageNames: ['/.*\\/renovate$/'],
       sourceUrl: 'https://github.com/renovatebot/renovate',
+      // Treat the major-only tag as a range so release notes resolve against full version tags.
+      versioning: 'npm',
     },
     /* authelia */
     {
