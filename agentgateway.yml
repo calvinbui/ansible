@@ -126,7 +126,7 @@
       ansible.builtin.include_role:
         name: podman_container
       vars:
-        image: cr.agentgateway.dev/agentgateway:v1.7.0
+        image: cr.agentgateway.dev/agentgateway:v1.8.0
         # The default command requires a writable /config directory.
         command: ["-f", "/config/config.yaml"]
         env:
