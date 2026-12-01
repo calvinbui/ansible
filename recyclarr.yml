@@ -10,25 +10,14 @@
   tasks:
     - name: Create config folder
       ansible.builtin.file:
-        path: "{{ config_directory }}"
+        path: "{{ config_directory }}/{{ item }}"
         state: directory
         owner: "{{ common_user }}"
         group: "{{ common_group }}"
         mode: "0771"
-
-    - name: Create container
-      ansible.builtin.include_role:
-        name: podman_container
-      vars:
-        image: ghcr.io/recyclarr/recyclarr:8.8.1
-        env:
-          TZ: "{{ common_timezone }}"
-        volumes:
-          - "{{ config_directory }}:/config"
-
-    - name: Wait for config folder
-      ansible.builtin.wait_for:
-        path: "{{ config_directory }}/configs"
+      loop:
+        - configs
+        - includes
 
     - name: Synchronise config
       ansible.builtin.template:
@@ -43,3 +32,24 @@
         - config
       no_log: true
       diff: false
+
+    - name: Create container
+      ansible.builtin.include_role:
+        name: podman_container
+      vars:
+        image: ghcr.io/recyclarr/recyclarr:9.0.0
+        env:
+          TZ: "{{ common_timezone }}"
+
+          RECYCLARR_API_KEY: !vault |
+            $ANSIBLE_VAULT;1.1;AES256
+            38353136323433306535643063643466326462633633363063366434303836383034383236303735
+            3639373839613937333437366333363461633330336163330a653663303938636465633037353530
+            35303133353131643334313036636564353563386165616536613836336366363339616439356366
+            6563333466623736350a656333653732663235363436383735393338626536383866303537383664
+            63323431393866626662303863643163626432363438323030306530333661633464623336393038
+            64613634353436626563373363303563663463333566303336326339303366343364306636626235
+            39623732363661356137656564656335623965313165636336326131396131376532393633376436
+            65666239373839633961
+        volumes:
+          - "{{ config_directory }}:/config"
