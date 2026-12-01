@@ -145,6 +145,18 @@
       matchPackageNames: ['/.*\\/mattermost-(team|enterprise)-edition$/'],
       enabled: false,
     },
+    /* immich-kiosk docker image updates disabled (we source from GitHub releases instead) */
+    {
+      matchDatasources: ['docker'],
+      matchPackageNames: ['ghcr.io/damongolding/immich-kiosk'],
+      enabled: false,
+    },
+    /* whodb docker image updates disabled (we source from GitHub releases instead) */
+    {
+      matchDatasources: ['docker'],
+      matchPackageNames: ['docker.io/clidey/whodb'],
+      enabled: false,
+    },
     /* changedetection.io */
     {
       matchPackageNames: ['/.*\\/changedetection.io$/'],
@@ -623,6 +635,32 @@
       depNameTemplate: "mcp-server-fetch",
       datasourceTemplate: "pypi",
       versioningTemplate: "pep440",
+    },
+
+    /*
+      immich-kiosk
+      Upstream's CHANGELOG.md has empty version sections, which Renovate prefers over GitHub releases.
+      Release tags carry a v prefix the changelog headings lack, so tracking releases skips the file.
+    */
+    {
+      customType: "regex",
+      managerFilePatterns: ['/^immich-kiosk\\.ya?ml$/'],
+      matchStrings: ['image: ghcr\\.io/damongolding/immich-kiosk:(?<currentValue>\\d+\\.\\d+\\.\\d+)'],
+      depNameTemplate: "ghcr.io/damongolding/immich-kiosk",
+      packageNameTemplate: "damongolding/immich-kiosk",
+      datasourceTemplate: "github-releases",
+      versioningTemplate: "semver",
+    },
+
+    /* whodb: the image is pushed before the GitHub release, so wait for the release and its notes */
+    {
+      customType: "regex",
+      managerFilePatterns: ['/^whodb\\.ya?ml$/'],
+      matchStrings: ['image: docker\\.io/clidey/whodb:(?<currentValue>\\d+\\.\\d+\\.\\d+)'],
+      depNameTemplate: "docker.io/clidey/whodb",
+      packageNameTemplate: "clidey/whodb",
+      datasourceTemplate: "github-releases",
+      versioningTemplate: "semver",
     },
 
     /* obsidian-mcp mcpvault */
