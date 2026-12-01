@@ -27,7 +27,7 @@
         command:
           - --stdio
           # Read-only until edits from AI are wanted; they sync to every device
-          - npx --yes @bitbonsai/mcpvault@0.18.5 /vault --read-only
+          - npx --yes @bitbonsai/mcpvault@0.18.7 /vault --read-only
           - --outputTransport
           - streamableHttp
           - --stateful
