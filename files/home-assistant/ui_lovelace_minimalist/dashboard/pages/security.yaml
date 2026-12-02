@@ -172,9 +172,9 @@ cards:
         type: horizontal-stack
         cards:
           -
-            entity: binary_sensor.presence_detector_07_kai_s_bedroom_presence
+            entity: binary_sensor.presence_detector_07_change_room_presence
             variables:
-              ulm_card_binary_sensor_alert_name: Kai's Bedroom
+              ulm_card_binary_sensor_alert_name: Change Room
               ulm_card_binary_sensor_alert_icon: mdi:motion-sensor
             <<: *alarm_sensor_status
           -
@@ -223,9 +223,9 @@ cards:
               ulm_card_binary_sensor_alert_icon: mdi:motion-sensor
             <<: *alarm_sensor_status
           -
-            entity: binary_sensor.kai_s_crib_occupancy_sensor_occupancy
+            entity: binary_sensor.crib_occupancy_sensor_occupancy
             variables:
-              ulm_card_binary_sensor_alert_name: Kai's Crib
+              ulm_card_binary_sensor_alert_name: Crib
               ulm_card_binary_sensor_alert_icon: mdi:motion-sensor
             <<: *alarm_sensor_status
       -

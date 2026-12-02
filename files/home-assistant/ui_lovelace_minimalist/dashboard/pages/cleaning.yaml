@@ -375,7 +375,7 @@ cards:
                       x: 36200
                       y: 26125
                     label:
-                      text: Kai's Bedroom
+                      text: Change Room
                       x: 36200
                       y: 26125
                       offset_y: 35
@@ -432,7 +432,7 @@ cards:
                       x: 28000
                       y: 26125
                     label:
-                      text: Large Bedroom
+                      text: Kai's Bedroom
                       x: 28000
                       y: 26125
                       offset_y: 35

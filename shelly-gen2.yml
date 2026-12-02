@@ -79,7 +79,7 @@
         settings:
           sys:
             device:
-              name: Large Rear Bedroom Lights
+              name: Kai's Bedroom Lights
         relay:
           - name: Downlights
       -
@@ -173,7 +173,7 @@
         settings:
           sys:
             device:
-              name: Kai's Bedroom Lights
+              name: Change Room Lights
         relay:
           - name: Downlights
       -

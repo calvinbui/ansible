@@ -323,18 +323,18 @@ cards:
         type: horizontal-stack
         cards:
           -
-            primary: Large Bedroom
-            secondary: |
-              {{ states('sensor.large_rear_bedroom_temperature_humidity_sensor_temperature') | int(0) }}°C / {{ states('sensor.large_rear_bedroom_temperature_humidity_sensor_humidity') | int(0) }}%
-            icon: mdi:bed
-            entity: switch.daikin_airbase_large_bed
-            <<: *air_conditioning_room
-          -
             primary: Kai's Bedroom
             secondary: |
               {{ states('sensor.kai_s_bedroom_temperature_humidity_sensor_temperature') | int(0) }}°C / {{ states('sensor.kai_s_bedroom_temperature_humidity_sensor_humidity') | int(0) }}%
             icon: mdi:baby-face
             entity: switch.daikin_airbase_kai_bedroom
+            <<: *air_conditioning_room
+          -
+            primary: Change Room
+            secondary: |
+              {{ states('sensor.change_room_temperature_humidity_sensor_temperature') | int(0) }}°C / {{ states('sensor.change_room_temperature_humidity_sensor_humidity') | int(0) }}%
+            icon: mdi:bed
+            entity: switch.daikin_airbase_change_room
             <<: *air_conditioning_room
 
   -

@@ -184,15 +184,15 @@ cards:
         name: 📦 Bedrooms
         <<: *lighting_card_title
       -
+        entity: light.change_room_downlights
+        <<: *lighting_card_switch
+        variables:
+          ulm_card_light_name: Change Room
+      -
         entity: light.kai_s_bedroom_downlights
         <<: *lighting_card_switch
         variables:
           ulm_card_light_name: Kai
-      -
-        entity: light.large_rear_bedroom_downlights
-        <<: *lighting_card_switch
-        variables:
-          ulm_card_light_name: Large
 
   - type: vertical-stack
     view_layout:
