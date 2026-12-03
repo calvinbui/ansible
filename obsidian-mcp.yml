@@ -23,7 +23,7 @@
       ansible.builtin.include_role:
         name: podman_container
       vars:
-        image: ghcr.io/supercorp-ai/supergateway:4.3.1
+        image: ghcr.io/supercorp-ai/supergateway:4.4.0
         command:
           - --stdio
           # Read-only until edits from AI are wanted; they sync to every device
