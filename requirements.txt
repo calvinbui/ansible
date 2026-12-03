@@ -1,4 +1,4 @@
-ansible==15.0.0
+ansible==15.1.0
 ansible-lint==26.11.1
 paramiko==5.1.0
 
