@@ -52,7 +52,7 @@
       ansible.builtin.include_role:
         name: podman_container
       vars:
-        image: ghcr.io/happier-dev/relay-server:stable@sha256:86860e6d8356e7e3b940ee121c28a4de1e6b224b0d42573427b84d1aa2ef713a
+        image: ghcr.io/happier-dev/relay-server:stable@sha256:41ca034ab5faa5cb6e6e573334654cfea71a08f0ffb37b68d93772c274550689
         stop_signal: "{{ signal_map['SIGKILL'] }}"
         env:
           HAPPIER_SERVER_FLAVOR: full
