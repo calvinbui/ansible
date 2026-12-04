@@ -29,6 +29,9 @@
           PGID: "{{ common_group_id | ansible.builtin.string }}"
           DISABLE_BUILTIN_AUTH: "false"
           TZ: "{{ common_timezone }}"
+          TRUST_PROXY_HEADERS: "true"
+          WEBAUTHN_RP_ID: "wizarr.{{ common_tld }}"
+          WEBAUTHN_ORIGIN: "https://wizarr.{{ common_tld }}"
         volumes:
           - "{{ config_directory }}/database:/data/database"
           - "{{ config_directory }}/wizard:/data/wizard_steps"
