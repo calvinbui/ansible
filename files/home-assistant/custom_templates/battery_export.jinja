@@ -22,7 +22,10 @@
   2.3 kW between sunrise and sunset whenever solar covers the house plus the car (the same rule the
   Zeekr stop automation enforces), until it has the energy to reach its limit (100 kWh pack, 90%
   charger efficiency). This holds back export so the battery still fills by 17:00 with the car
-  charging. Returns JSON.
+  charging.
+  Aircon: sensor.evening_forecast_temperature above 27 C adds 2 kWh per degree (measured over hot
+  nights) to the first night's load, spread over 21:00-02:00, so a hot evening holds back battery
+  whether or not anyone is home yet. Returns JSON.
 #}
 {% macro battery_export_plan() %}
   {%- set cap = 53.6 %}
@@ -38,6 +41,7 @@
   {%- set drop_avg = state_attr('sensor.house_load_profile', 'night_drop_avg_pct') | float(0) %}
   {%- set factor = (drop_max / 100 * cap * eff / night_avg) if drop_max > 0 and night_avg > 0 else fallback %}
   {%- set factor_typical = (drop_avg / 100 * cap * eff / night_avg) if drop_avg > 0 and night_avg > 0 else factor %}
+  {%- set aircon_kwh = 2 * ([(states('sensor.evening_forecast_temperature') | float(0)) - 27, 0] | max) %}
   {%- set car_kw = 2.3 %}
   {%- set car_level = states('sensor.garage_zeekr_7x_awd_battery_level') | float(none) %}
   {%- set car_limit = states('number.garage_zeekr_7x_awd_charging_limit') | float(none) %}
@@ -57,8 +61,9 @@
     {%- set t = today_at('21:00') + timedelta(minutes=30 * i) %}
     {%- set night = t.hour >= 21 or t.hour < 7 %}
     {%- set base = profile[t.hour] | float(1.2) %}
-    {%- set load = base * (factor if night else 1) %}
-    {%- set load_typical = base * (factor_typical if night else 1) %}
+    {%- set aircon = aircon_kwh / 5 if i < 10 else 0 %}
+    {%- set load = base * (factor if night else 1) + aircon %}
+    {%- set load_typical = base * (factor_typical if night else 1) + aircon %}
     {%- set pv = ns.pv.get(as_timestamp(t) | int | string, 0) %}
     {%- set car = car_kw if ns.car < car_needed and rise <= as_timestamp(t) < set_ and pv - load >= car_kw else 0 %}
     {%- set ns.car = ns.car + car * 0.5 %}
@@ -87,7 +92,8 @@
   {%- for i in range(88) %}
     {%- set t = today_at('21:00') + timedelta(minutes=30 * i) %}
     {%- set key = as_timestamp(t) | int | string %}
-    {%- set load = (profile[t.hour] | float(1.2)) * (factor if t.hour >= 21 or t.hour < 7 else 1) %}
+    {%- set load = (profile[t.hour] | float(1.2)) * (factor if t.hour >= 21 or t.hour < 7 else 1)
+                   + (aircon_kwh / 5 if i < 10 else 0) %}
     {%- set net = d2.pv.get(key, 0) - load %}
     {%- set kwh = ([net, max_charge] | min * eff if net >= 0 else [net, -max_discharge] | max / eff) * 0.5 %}
     {%- set d2.k = d2.k + [kwh / cap * 100] %}
@@ -112,6 +118,7 @@
     'car_kwh': ns.car | round(1),
     'car_needed_kwh': car_needed | round(1),
     'two_day_target': two_day | round(1),
-    'target_no_car': target_no_car
+    'target_no_car': target_no_car,
+    'aircon_kwh': aircon_kwh | round(1)
   } | to_json -}}
 {% endmacro %}

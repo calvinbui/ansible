@@ -906,6 +906,9 @@
       target_no_car: >
         {% from 'battery_export.jinja' import battery_export_plan %}
         {{ (battery_export_plan() | from_json).target_no_car }}
+      aircon_kwh: >
+        {% from 'battery_export.jinja' import battery_export_plan %}
+        {{ (battery_export_plan() | from_json).aircon_kwh }}
       solar_tomorrow_kwh: "{{ states('sensor.solcast_pv_forecast_forecast_tomorrow') }}"
 
   # Battery Initial Cost
@@ -965,5 +968,39 @@
            and is_state('select.solplanet_battery_al010k5sq2590170_work_mode', 'Self-consumption mode')
            and states('sensor.grid_power_export') | float(0)
                >= states('sensor.eastron_sdm120ct_40ma_export_power_limit_setpoint') | float(5300) - 300 }}
+
+  # Average forecast temperature from 17:00 to 22:00 (today, or tomorrow after 22:00). Hot evenings
+  # (above ~27 C) mean aircon overnight: the last 12 nights used about 2 kWh more per degree above 27.
+  # Used by the battery_export_plan macro as an aircon allowance. weather entities no longer carry the
+  # forecast, so it is fetched hourly with weather.get_forecasts.
+-
+  triggers:
+    - trigger: time_pattern
+      minutes: 5
+    - trigger: homeassistant
+      event: start
+  actions:
+    - action: weather.get_forecasts
+      target:
+        entity_id: weather.forecast_home
+      data:
+        type: hourly
+      response_variable: wx
+  sensor:
+    - name: Evening Forecast Temperature
+      unique_id: evening_forecast_temperature
+      unit_of_measurement: "°C"
+      device_class: temperature
+      state_class: measurement
+      state: >
+        {% set day = (now() if now().hour < 22 else now() + timedelta(days=1)).date() %}
+        {% set ns = namespace(t=[]) %}
+        {% for f in wx['weather.forecast_home'].forecast | default([]) %}
+          {% set dt = as_local(as_datetime(f.datetime)) %}
+          {% if dt.date() == day and 17 <= dt.hour <= 22 %}
+            {% set ns.t = ns.t + [f.temperature | float(0)] %}
+          {% endif %}
+        {% endfor %}
+        {{ (ns.t | sum / ns.t | count) | round(1) if ns.t | count > 0 else none }}
 
 {%- endraw %}
