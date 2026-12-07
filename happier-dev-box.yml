@@ -194,7 +194,7 @@
       ansible.builtin.include_role:
         name: podman_container
       vars:
-        image: ghcr.io/happier-dev/dev-box:stable@sha256:99c598d1f044b854f949bc1da7b3a86b6bdf30315f09979d7f3727ffbfb44f16
+        image: ghcr.io/happier-dev/dev-box:stable@sha256:1d769aa11a52848d24a46f9fd957f6c3b5d16ffb2e1b6c18a150c9b2018adeb7
         init: true
         command: ["happier", "daemon", "start-sync"]
         env:
