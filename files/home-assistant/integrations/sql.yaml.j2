@@ -7,7 +7,9 @@
 # hourly statistics. State is the heaviest night (21:00-07:00) in kWh. Attributes hold
 # the average night, the average load for each hour of the day (kW, index = hour) and
 # the largest and average measured overnight battery drop (SOC at 21:00 to the low before
-# 10:00, in percentage points). Used by sensor.battery_export_target.
+# 10:00, in percentage points). The drops only count nights when the Daikin ran for less than
+# an hour between 17:00 and 07:00 (all nights if there are none): aircon nights are covered by
+# the forecast allowance and the live reserve instead. Used by sensor.battery_export_target.
 -
   name: House Load Profile
   unique_id: house_load_profile
@@ -54,6 +56,22 @@
       HAVING COUNT(*) = 13
       ORDER BY 1 DESC
       LIMIT 7
+    ),
+    ac AS (
+      SELECT st.state,
+             to_timestamp(st.last_updated_ts) AT TIME ZONE 'Australia/Sydney' AS t,
+             COALESCE(LEAD(to_timestamp(st.last_updated_ts) AT TIME ZONE 'Australia/Sydney') OVER (ORDER BY st.last_updated_ts),
+                      now() AT TIME ZONE 'Australia/Sydney') AS t2
+      FROM states st JOIN states_meta stm ON st.metadata_id = stm.metadata_id
+      WHERE stm.entity_id = 'climate.daikin_airbase'
+        AND st.last_updated_ts >= EXTRACT(EPOCH FROM now() - INTERVAL '9 days')
+    ),
+    dn AS (
+      SELECT d.night, d.drop,
+             COALESCE(SUM(EXTRACT(EPOCH FROM (LEAST(ac.t2, d.night + INTERVAL '31 hours') - GREATEST(ac.t, d.night + INTERVAL '17 hours'))) / 3600)
+               FILTER (WHERE ac.state NOT IN ('off', 'unavailable', 'unknown')), 0) AS ac_hours
+      FROM d LEFT JOIN ac ON ac.t < d.night + INTERVAL '31 hours' AND ac.t2 > d.night + INTERVAL '17 hours'
+      GROUP BY d.night, d.drop
     )
     SELECT
       (SELECT ROUND(MAX(kwh)::numeric, 2) FROM n) AS night_max_kwh,
@@ -61,8 +79,9 @@
       (SELECT COUNT(*) FROM n) AS nights,
       (SELECT json_agg(kw ORDER BY hr)::text FROM p) AS profile,
       (SELECT COUNT(*) FROM p) AS hours,
-      (SELECT MAX(drop) FROM d) AS night_drop_max_pct,
-      (SELECT ROUND(AVG(drop)::numeric, 1) FROM d) AS night_drop_avg_pct,
-      (SELECT COUNT(*) FROM d) AS drop_nights
+      (SELECT COALESCE(MAX(drop) FILTER (WHERE ac_hours < 1), MAX(drop)) FROM dn) AS night_drop_max_pct,
+      (SELECT ROUND(COALESCE(AVG(drop) FILTER (WHERE ac_hours < 1), AVG(drop))::numeric, 1) FROM dn) AS night_drop_avg_pct,
+      (SELECT COUNT(*) FROM dn) AS drop_nights,
+      (SELECT COUNT(*) FILTER (WHERE ac_hours >= 1) FROM dn) AS aircon_nights
 
 {%- endraw %}

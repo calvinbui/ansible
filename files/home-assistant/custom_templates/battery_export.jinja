@@ -16,7 +16,8 @@
   House load is the 7-day hourly profile from sensor.house_load_profile. Night hours (21:00-07:00)
   are scaled to measured overnight battery drops from the last 7 nights: the refill check uses the
   average drop (an error there only moves export between nights), while the morning low-point check
-  uses the largest drop so a heavy night never reaches SOC min. Both fall back to the heaviest
+  uses the largest drop so a heavy night never reaches SOC min. Both drops leave out aircon nights
+  (see the Aircon note below) and fall back to the heaviest
   night's load.
   Car: when the Zeekr is at least 10 points below its charge limit, the plan also charges it at
   2.3 kW between sunrise and sunset whenever solar covers the house plus the car (the same rule the
