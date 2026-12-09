@@ -26,6 +26,8 @@
         image: ghcr.io/agigante80/actual-mcp-server:0.42.1
         stop_signal: "{{ signal_map['SIGKILL'] }}"
         env:
+          PUID: "{{ common_user_id | ansible.builtin.string }}"
+          PGID: "{{ common_group_id | ansible.builtin.string }}"
           ACTUAL_SERVER_URL: http://actualbudget:5006
           ACTUAL_PASSWORD: !vault |
             $ANSIBLE_VAULT;1.1;AES256
