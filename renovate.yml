@@ -141,7 +141,7 @@
           - "{{ config_directory }}:/base"
         labels:
           - "ofelia.enabled=true"
-          - "ofelia.job-exec.{{ application }}-cron.schedule=0 17 * * *"
+          - "ofelia.job-exec.{{ application }}-cron.schedule=7 16 * * *"
           - "ofelia.job-exec.{{ application }}-cron.command=/usr/local/sbin/renovate-entrypoint.sh renovate"
           - "ofelia.job-exec.{{ application }}-cron.user=12021"
           - "ofelia.job-exec.{{ application }}-cron.tty=true"
