@@ -24,11 +24,11 @@
           - port: 61208
             auth: page
         blackbox:
-          path: /api/4/status
+          path: /status
         homepage:
           group: Monitoring
           weight: 250
           description: "System monitoring"
           widget:
             metric: info
-            version: 4
+            version: 5
