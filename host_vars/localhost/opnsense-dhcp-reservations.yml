@@ -296,6 +296,12 @@ opnsense_dhcp_reservations:
     hostname: slzb-mr5u
     comment: smlight zigbee and thread coordinator
   -
+    ip: "{{ networks.iot.subnet | ansible.utils.nthhost(39) }}"
+    subnet: "{{ networks.iot.subnet | ansible.utils.ipaddr('subnet') }}"
+    mac: a4:57:a0:91:14:c4
+    hostname: smartthings-hub
+    comment: hubv4-04022006610
+  -
     ip: "{{ networks.iot.subnet | ansible.utils.nthhost(40) }}"
     subnet: "{{ networks.iot.subnet | ansible.utils.ipaddr('subnet') }}"
     mac: 00:e0:4c:36:16:7a
