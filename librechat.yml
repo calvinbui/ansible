@@ -106,6 +106,17 @@
           RAG_OPENAI_API_KEY: "{{ ai_api_key }}"
           RAG_CHECK_EMBEDDING_CTX_LENGTH: "false"
 
+    # The rag api creates the extension but never updates it, so the extension must follow the image
+    - name: Update pgvector extension
+      containers.podman.podman_container_exec:
+        name: "{{ _postgres_hostname }}"
+        command: psql -X -v ON_ERROR_STOP=1 -U {{ _postgres_username }} -d {{ _postgres_database }} -c "ALTER EXTENSION vector UPDATE"
+      register: _command_result
+      until: _command_result.rc == 0
+      retries: 6
+      delay: 5
+      changed_when: ('already installed' not in _command_result.stderr)
+
     - name: Create configuration
       ansible.builtin.copy:
         content: |
