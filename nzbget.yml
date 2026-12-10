@@ -108,43 +108,43 @@
 
           # NEWS-SERVERS
           Server1.Active: 'yes'
-          Server1.Name: 'Frugal AU'
+          Server1.Name: 'NewsDemon US West'
           Server1.Level: '0'
           Server1.Optional: 'no'
           Server1.Group: '1'
-          Server1.Host: 'aunews.frugalusenet.com'
+          Server1.Host: 'uswest.newsdemon.com'
           Server1.Port: '563'
-          Server1.Username: &frugal_username !vault |
+          Server1.Username: &newsdemon_username !vault |
             $ANSIBLE_VAULT;1.1;AES256
-            39613066303661343361373534393963666466396339636235373837396232343265653864336464
-            6531303835346466616238353531393136356466373438320a626139353564313038303339393634
-            38633038356637393333383664636430386536666635353064373062613863383366313139613066
-            3934616136333433350a323663313161383963613239646462643632343530633032323136393031
-            6139
-          Server1.Password: &frugal_password !vault |
+            64646337646463343330373963396661656436646636313565383330306231363564626439313737
+            6636366162623562666233643233396632643333303337320a316161333532653339386135353265
+            32656134356662613830613430396236373663386461353363303166333561356238393366316561
+            6237323730613965310a303738373965326136653639653336343033346566623735313031393066
+            3931
+          Server1.Password: &newsdemon_password !vault |
             $ANSIBLE_VAULT;1.1;AES256
-            37316362333639636564326637363365356439303536323033353634633263303739383264643936
-            3265623431323161333137353935656536666362306339650a323330623464396562343436633033
-            33613061666666656135616161656337663731333232353339383538363739613461613663353431
-            3831646534393635390a326537643464353664376631333131616231626436323564316335393662
-            36393936343636353765653965666532383233396561653664336362316465653531
+            66303532343631656462336233613136636332316261303437323134616663653065313563313630
+            3863336365646563623432333736623761653136303332630a306630366339376538383365333436
+            39303739623866613064376633393062323537326665643764383230383366326362333665383832
+            3161313565666238350a383833343335343436373233393261656662366636646263346133303063
+            6531
           Server1.JoinGroup: 'no'
           Server1.Encryption: 'yes'
           Server1.Cipher: 'TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256'
-          Server1.Connections: '100'
+          Server1.Connections: '50'
           Server1.Retention: '5500'
           Server1.IpVersion: 'ipv4'
           Server1.Notes: ''
 
           Server2.Active: 'yes'
-          Server2.Name: 'Frugal US East'
+          Server2.Name: 'NewsDemon EU'
           Server2.Level: '1'
           Server2.Optional: 'no'
           Server2.Group: '1'
-          Server2.Host: 'news.frugalusenet.com'
+          Server2.Host: 'eu.newsdemon.com'
           Server2.Port: '563'
-          Server2.Username: *frugal_username
-          Server2.Password: *frugal_password
+          Server2.Username: *newsdemon_username
+          Server2.Password: *newsdemon_password
           Server2.JoinGroup: 'no'
           Server2.Encryption: 'yes'
           Server2.Cipher: 'TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256'
@@ -154,135 +154,50 @@
           Server2.Notes: ''
 
           Server3.Active: 'yes'
-          Server3.Name: 'Frugal EU'
-          Server3.Level: '1'
+          Server3.Name: 'Blocknews AU'
+          Server3.Level: '2'
           Server3.Optional: 'no'
-          Server3.Group: '1'
-          Server3.Host: 'eunews.frugalusenet.com'
+          Server3.Group: '0'
+          Server3.Host: 'aunews.blocknews.net'
           Server3.Port: '563'
-          Server3.Username: *frugal_username
-          Server3.Password: *frugal_password
-          Server3.JoinGroup: 'no'
-          Server3.Encryption: 'yes'
-          Server3.Cipher: 'TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256'
-          Server3.Connections: '50'
-          Server3.Retention: '5500'
-          Server3.IpVersion: 'ipv4'
-          Server3.Notes: ''
-
-          Server4.Active: 'yes'
-          Server4.Name: 'Frugal Bonus'
-          Server4.Level: '2'
-          Server4.Optional: 'no'
-          Server4.Group: '2'
-          Server4.Host: 'bonus.frugalusenet.com'
-          Server4.Port: '563'
-          Server4.Username: *frugal_username
-          Server4.Password: *frugal_password
-          Server4.JoinGroup: 'no'
-          Server4.Encryption: 'yes'
-          Server4.Cipher: 'TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256'
-          Server4.Connections: '50'
-          Server4.Retention: '3000'
-          Server4.IpVersion: 'ipv4'
-          Server4.Notes: ''
-
-          Server5.Active: 'yes'
-          Server5.Name: 'Frugal US West'
-          Server5.Level: '3'
-          Server5.Optional: 'no'
-          Server5.Group: '1'
-          Server5.Host: 'newswest.frugalusenet.com'
-          Server5.Port: '563'
-          Server5.Username: *frugal_username
-          Server5.Password: *frugal_password
-          Server5.JoinGroup: 'no'
-          Server5.Encryption: 'yes'
-          Server5.Cipher: 'TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256'
-          Server5.Connections: '50'
-          Server5.Retention: '5500'
-          Server5.IpVersion: 'ipv4'
-          Server5.Notes: ''
-
-          Server6.Active: 'yes'
-          Server6.Name: 'Frugal Brazil'
-          Server6.Level: '3'
-          Server6.Optional: 'no'
-          Server6.Group: '1'
-          Server6.Host: 'sanews.frugalusenet.com'
-          Server6.Port: '563'
-          Server6.Username: *frugal_username
-          Server6.Password: *frugal_password
-          Server6.JoinGroup: 'no'
-          Server6.Encryption: 'yes'
-          Server6.Cipher: 'TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256'
-          Server6.Connections: '100'
-          Server6.Retention: '5500'
-          Server6.IpVersion: 'ipv4'
-          Server6.Notes: ''
-
-          Server7.Active: 'yes'
-          Server7.Name: 'Frugal Japan'
-          Server7.Level: '3'
-          Server7.Optional: 'no'
-          Server7.Group: '1'
-          Server7.Host: 'asnews.frugalusenet.com'
-          Server7.Port: '563'
-          Server7.Username: *frugal_username
-          Server7.Password: *frugal_password
-          Server7.JoinGroup: 'no'
-          Server7.Encryption: 'yes'
-          Server7.Cipher: 'TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256'
-          Server7.Connections: '100'
-          Server7.Retention: '5500'
-          Server7.IpVersion: 'ipv4'
-          Server7.Notes: ''
-
-          Server8.Active: 'yes'
-          Server8.Name: 'Blocknews US'
-          Server8.Level: '2'
-          Server8.Optional: 'no'
-          Server8.Group: '0'
-          Server8.Host: 'usnews.blocknews.net'
-          Server8.Port: '563'
-          Server8.Username: &blocknews_username !vault |
+          Server3.Username: &blocknews_username !vault |
             $ANSIBLE_VAULT;1.1;AES256
             62663232306238393433666262366163343837373638633365643734313030646337393863306630
             6265386262356261333531356565346134343638633731320a613863633236386661363638353561
             65623136663161613335383764653233366462366539313734303635353566363331623733643736
             3261353936303336620a656235623765376136623238613765613630656262366632383939313435
             3839
-          Server8.Password: &blocknews_password !vault |
+          Server3.Password: &blocknews_password !vault |
             $ANSIBLE_VAULT;1.1;AES256
             34396362353562643230303564663732353735366662326366336664636665626263336130306364
             3965393063626433363335353231306666303666636564300a613131373565343364386338396537
             39353366343737373830643932613737643238343438623530613936633034613034316431326666
             3538623233303930350a346637656361616436323063333235383361353331656232353735396564
             38643661353262383031323966363039353534363032666530336563393035393266
-          Server8.JoinGroup: 'no'
-          Server8.Encryption: 'yes'
-          Server8.Cipher: 'TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256'
-          Server8.Connections: '100'
-          Server8.Retention: '5186'
-          Server8.IpVersion: 'ipv4'
-          Server8.Notes: ''
+          Server3.JoinGroup: 'no'
+          Server3.Encryption: 'yes'
+          Server3.Cipher: 'TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256'
+          Server3.Connections: '50'
+          Server3.Retention: '5186'
+          Server3.IpVersion: 'ipv4'
+          Server3.Notes: ''
 
-          Server9.Active: 'yes'
-          Server9.Name: 'Blocknews EU'
-          Server9.Level: '2'
-          Server9.Optional: 'no'
-          Server9.Group: '0'
-          Server9.Host: 'eunews.blocknews.net'
-          Server9.Port: '563'
-          Server9.Username: *blocknews_username
-          Server9.Password: *blocknews_password
-          Server9.JoinGroup: 'no'
-          Server9.Encryption: 'yes'
-          Server9.Cipher: 'TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256'
-          Server9.Connections: '100'
-          Server9.Retention: '5186'
-          Server9.IpVersion: 'ipv4'
-          Server9.Notes: ''
+          Server4.Active: 'yes'
+          Server4.Name: 'Blocknews US'
+          Server4.Level: '3'
+          Server4.Optional: 'no'
+          Server4.Group: '0'
+          Server4.Host: 'usnews.blocknews.net'
+          Server4.Port: '563'
+          Server4.Username: *blocknews_username
+          Server4.Password: *blocknews_password
+          Server4.JoinGroup: 'no'
+          Server4.Encryption: 'yes'
+          Server4.Cipher: 'TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256'
+          Server4.Connections: '30'
+          Server4.Retention: '5186'
+          Server4.IpVersion: 'ipv4'
+          Server4.Notes: ''
 
           # SECURITY
           ControlUsername: ''
