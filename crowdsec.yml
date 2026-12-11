@@ -56,11 +56,37 @@
         -
           name: appsec
           content: |
-            appsec_config: crowdsecurity/appsec-default
+            appsec_configs:
+              - crowdsecurity/appsec-default
+              - custom/appsec-limits
             labels:
                 type: appsec
             listen_addr: 0.0.0.0:7422
             source: appsec
+
+    # Large JSON bodies such as long LLM conversations through agentgateway
+    # exceed Coraza's default of 1000 arguments and get dropped as too_many_args.
+    - name: Create AppSec limits
+      ansible.builtin.copy:
+        content: "{{ item.content }}"
+        dest: "{{ config_directory }}/{{ item.name }}.yaml"
+        owner: "{{ common_root_id }}"
+        group: "{{ common_root_group }}"
+        mode: "0644"
+      notify: Restart
+      loop:
+        -
+          name: appsec-limits-config
+          content: |
+            name: custom/appsec-limits
+            inband_rules:
+              - custom/appsec-limits
+        -
+          name: appsec-limits-rule
+          content: |
+            name: custom/appsec-limits
+            seclang_rules:
+              - SecArgumentsLimit 100000
 
     - name: Create email.yaml
       ansible.builtin.copy:
@@ -243,6 +269,8 @@
           - "{{ config_directory }}/acquis.d:/etc/crowdsec/acquis.d"
           - "{{ config_directory }}/notifications/:/etc/crowdsec/notifications"
           - "{{ config_directory }}/my-whitelist.yaml:/etc/crowdsec/parsers/s02-enrich/my-whitelist.yaml"
+          - "{{ config_directory }}/appsec-limits-config.yaml:/etc/crowdsec/appsec-configs/appsec-limits.yaml"
+          - "{{ config_directory }}/appsec-limits-rule.yaml:/etc/crowdsec/appsec-rules/appsec-limits.yaml"
 
           - "{{ common_directory }}/traefik/logs:/var/log/traefik:ro"
         labels:
