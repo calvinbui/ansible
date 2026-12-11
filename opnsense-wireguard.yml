@@ -32,8 +32,8 @@
           gateway: 10.255.255.1
 
         peer:
-          public_key: jCi1I5HBTtwCblBbMzOFmOOFNG1GilYOZgst0kyq9gY=
-          endpoint: syd-226-wg.whiskergalaxy.com
+          public_key: eSxX+L8qX+1MdmwjtlZGIDbDivFdURBh5Rm1KfUpYzc=
+          endpoint: syd-243-wg.whiskergalaxy.com
           port: 65142
           psk: !vault |
             $ANSIBLE_VAULT;1.1;AES256
