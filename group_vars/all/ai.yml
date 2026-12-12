@@ -31,8 +31,8 @@ ai_embedding_model:
   hf_repo: Qwen/Qwen3-Embedding-0.6B-GGUF:Q8_0
 
 ai_local_model:
-  name: qwen3.6-35b-a3b-abliterated
-  hf_repo: huihui-ai/Huihui-Qwen3.6-35B-A3B-abliterated-MTP-GGUF:Q6_K
+  name: qwen4-35b-a3b-abliterated
+  hf_repo: SC117/Qwen4-35B-A3B-abliterated-UD-GGUF:UD-Q6_K_XL
 
 claude_code_oauth_token: !vault |
   $ANSIBLE_VAULT;1.1;AES256

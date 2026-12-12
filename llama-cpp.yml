@@ -73,7 +73,8 @@
       ansible.builtin.include_role:
         name: podman_container
       vars:
-        image: ghcr.io/ggml-org/llama.cpp:server-v1.1.1
+        # Qwen4 MTP drafting needs build 13077+, which has no server-vX.Y.Z tag yet.
+        image: ghcr.io/ggml-org/llama.cpp:server-b13186
         env:
           LLAMA_API_KEY: "{{ llama_cpp_api_key }}"
           LLAMA_ARG_MODELS_PRESET: /models.ini
