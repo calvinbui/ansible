@@ -12,7 +12,7 @@
       ansible.builtin.include_role:
         name: podman_container
       vars:
-        image: ghcr.io/cbcoutinho/nextcloud-mcp-server:0.259.0
+        image: ghcr.io/cbcoutinho/nextcloud-mcp-server:0.263.0
         # Only expose tools for apps installed in Nextcloud
         command:
           - --enable-app=webdav
