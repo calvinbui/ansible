@@ -41,6 +41,7 @@
         ip: "{{ container_network.subnet | ansible.utils.nthhost(9) }}"
         env:
           BASE_URL: "https://{{ application }}.{{ common_tld }}"
+          ALLOW_IANA_RESTRICTED_ADDRESSES: "true"
 
           PLAYWRIGHT_DRIVER_URL: "ws://{{ application }}-chrome:3000?token={{ changedetection_browserless_token }}&stealth=true"
           # PLAYWRIGHT_DRIVER_URL: "wss://production-sfo.browserless.io/chromium/stealth?token={{ changedetection_browserless_token }}&proxy=residential&proxyCountry=au"
