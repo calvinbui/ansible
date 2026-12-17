@@ -13,7 +13,6 @@ cards:
     square: false
     cards:
       - entity: plant.arrowhead
-        battery_sensor: sensor.arrowhead_plant_sensor_battery
         <<: &gardening_card
           type: custom:flower-card
           show_bars:
