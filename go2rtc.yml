@@ -65,7 +65,7 @@
               [5:v]fps=5,setpts=(RTCTIME-RTCSTART)/(TB*1000000),scale_vaapi=w=640:h=360:format=nv12[v5];
               [v0][v1][v2][v3][v4][v5]xstack_vaapi=inputs=6:layout=0_0|w0_0|w0+w1_0|0_h0|w0_h0|w0+w1_h0,fps=5"
               -an -c:v h264_vaapi -profile:v main -bf 0 -g 5 -b:v 1500k -maxrate 2M -bufsize 2M
-              -rtsp_transport tcp -f rtsp {output}
+              -f nut -write_index 0 pipe:1
 
             # all outdoor cameras in one 2x2 stream, so the wall tablets only decode one video
             outdoor_mosaic: >-
@@ -81,7 +81,7 @@
               [3:v]fps=5,setpts=(RTCTIME-RTCSTART)/(TB*1000000),scale_vaapi=w=640:h=360:format=nv12,setparams=range=tv:colorspace=bt709[v3];
               [v0][v1][v2][v3]xstack_vaapi=inputs=4:layout=0_0|w0_0|0_h0|w0_h0,fps=5"
               -an -c:v h264_vaapi -profile:v main -bf 0 -g 5 -b:v 1500k -maxrate 2M -bufsize 2M
-              -rtsp_transport tcp -f rtsp {output}
+              -f nut -write_index 0 pipe:1
 
             reolink_doorbell:
               - rtsp://admin:{{ reolink_doorbell_password }}@reolink-doorbell.{{ common_local_tld }}:554/h264Preview_01_sub
