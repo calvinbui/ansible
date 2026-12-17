@@ -51,5 +51,18 @@
             64613634353436626563373363303563663463333566303336326339303366343364306636626235
             39623732363661356137656564656335623965313165636336326131396131376532393633376436
             65666239373839633961
+
+          RECYCLARR_AUTH_OIDC_ISSUER: "{{ oidc_base_url }}"
+          RECYCLARR_AUTH_OIDC_CLIENT_ID: "{{ application }}"
+          RECYCLARR_AUTH_OIDC_CLIENT_SECRET: "{{ oidc_auth.recyclarr.secret }}"
+          RECYCLARR_AUTH_OIDC_REDIRECT_URL: "{{ oidc_auth.recyclarr.redirect_uris | ansible.builtin.first }}"
+          RECYCLARR_AUTH_OIDC_ALLOWED_EMAIL: "{{ common_user }}{{ common_email_to }}"
+          RECYCLARR_AUTH_OIDC_AUTO_REDIRECT: "true"
         volumes:
           - "{{ config_directory }}:/config"
+        traefik:
+          - port: 7982
+        homepage:
+          group: Media
+          weight: 810
+          description: "Sync TRaSH Guides to Sonarr and Radarr"
