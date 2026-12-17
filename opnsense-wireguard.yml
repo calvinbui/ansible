@@ -153,6 +153,7 @@
         gateway: "VPN_{{ item.provider | ansible.builtin.upper }}_{{ item.location | ansible.builtin.upper }}"
         log: true
         allow_opts: true
+        categories: ["{{ opnsense_firewall_categories.vpn.name }}"]
         description: "VPN_{{ item.provider | ansible.builtin.upper }}_{{ item.location | ansible.builtin.upper }}"
       loop: "{{ opnsense_wireguard_vpn }}"
       notify: Reload firewall rules

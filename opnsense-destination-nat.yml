@@ -32,6 +32,7 @@
         target: "{{ item.target }}"
         local_port: "{{ item.port }}"
         description: "{{ item.description }}"
+        categories: "{{ item.categories | ansible.builtin.default(omit) }}"
         match_fields:
           - description
       loop:
@@ -47,6 +48,7 @@
           port: "443"
           target: traefik
           description: HTTPS
+          categories: ["{{ opnsense_firewall_categories.reverse_proxy.name }}"]
         - sequence: 300
           interface: "{{ networks.wan.opnsense_identifier }}"
           protocol: tcp/udp
@@ -59,12 +61,14 @@
           port: "80"
           target: traefik
           description: HTTP
+          categories: ["{{ opnsense_firewall_categories.reverse_proxy.name }}"]
         - sequence: 500
           interface: "{{ networks.wan.opnsense_identifier }}"
           protocol: udp
           port: "123"
           target: traefik
           description: NTP
+          categories: ["{{ opnsense_firewall_categories.reverse_proxy.name }}"]
         - sequence: 1000
           interface: "{{ networks.vpn_windscribe_sydney.opnsense_identifier }}"
           source_net: any
@@ -72,4 +76,5 @@
           port: "10033"
           target: qbittorrent
           description: qBittorrent via Windscribe Sydney
+          categories: ["{{ opnsense_firewall_categories.vpn.name }}"]
       notify: Reload Destination NAT rules

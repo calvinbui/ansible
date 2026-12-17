@@ -55,6 +55,7 @@
     content: "{{ networks_enriched | ansible.builtin.selectattr('ip','defined') | ansible.builtin.map(attribute='ip') | ansible.builtin.list }}"
     type: host
     description: "Created by Ansible for Podman"
+    categories: "{{ opnsense_alias_categories }}"
     reload: true
   module_defaults:
     group/oxlorg.opnsense.all: "{{ oxlorg_opnsense_module_defaults }}"

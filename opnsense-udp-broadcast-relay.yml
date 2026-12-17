@@ -12,8 +12,13 @@
 
   module_defaults:
     group/oxlorg.opnsense.all: "{{ oxlorg_opnsense_module_defaults }}"
-    oxlorg.opnsense.rule_multi:
+    oxlorg.opnsense.rule:
       match_fields: ["interface", "description"]
+
+  handlers:
+    - name: Reload firewall rules
+      oxlorg.opnsense.reload:
+        target: rule
 
   tasks:
     - name: Install UDP Broadcast Relay package
@@ -22,13 +27,28 @@
         action: install
 
     - name: UDP Broadcast Relay - Firewall Rules
-      oxlorg.opnsense.rule_multi:
-        rules:
+      oxlorg.opnsense.rule:
+        sequence: "{{ item.sequence }}"
+        interface: "{{ item.interface }}"
+        action: pass
+        protocol: "{{ item.protocol }}"
+        source_net: "{{ item.source_net }}"
+        source_port: "{{ item.source_port | ansible.builtin.default(omit) }}"
+        destination_net: "{{ item.destination_net }}"
+        destination_port: "{{ item.destination_port }}"
+        description: "{{ item.description }}"
+        categories: "{{ item.categories }}"
+      loop: "{{ _relay_rules }}"
+      loop_control:
+        label: "{{ item.description }}"
+      notify: Reload firewall rules
+      vars:
+        _relay_rules:
           # Floating
           -
             sequence: 10
             interface: []
-            action: pass
+            categories: ["{{ opnsense_firewall_categories.infrastructure.name }}"]
             protocol: UDP
             source_net: any
             destination_net: 239.255.255.250
@@ -37,7 +57,7 @@
           -
             sequence: 11
             interface: []
-            action: pass
+            categories: ["{{ opnsense_firewall_categories.infrastructure.name }}"]
             protocol: UDP
             source_net: any
             destination_net: 224.0.0.251
@@ -48,7 +68,7 @@
           -
             sequence: 10
             interface: "{{ networks.user.opnsense_identifier }}"
-            action: pass
+            categories: ["{{ opnsense_firewall_categories.home_automation.name }}"]
             protocol: TCP
             source_net: denon_avr
             source_port: denon_heos
@@ -60,7 +80,7 @@
           -
             sequence: 10
             interface: "{{ networks.iot.opnsense_identifier }}"
-            action: pass
+            categories: ["{{ opnsense_firewall_categories.home_automation.name }}"]
             protocol: UDP
             source_net: "{{ networks.user.opnsense_identifier }}"
             source_port: any
@@ -70,7 +90,7 @@
           -
             sequence: 11
             interface: "{{ networks.iot.opnsense_identifier }}"
-            action: pass
+            categories: ["{{ opnsense_firewall_categories.home_automation.name }}"]
             protocol: UDP
             source_net: "{{ networks.iot.subnet | ansible.utils.nthhost(2) }}"
             source_port: any
@@ -81,7 +101,7 @@
           -
             sequence: 12
             interface: "{{ networks.iot.opnsense_identifier }}"
-            action: pass
+            categories: ["{{ opnsense_firewall_categories.home_automation.name }}"]
             protocol: TCP
             source_net: denon_avr
             source_port: 51000-53000
@@ -91,7 +111,7 @@
           -
             sequence: 13
             interface: "{{ networks.iot.opnsense_identifier }}"
-            action: pass
+            categories: ["{{ opnsense_firewall_categories.home_automation.name }}"]
             protocol: TCP
             source_net: denon_avr
             source_port: 56000-57000

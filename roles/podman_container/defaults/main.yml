@@ -2,6 +2,9 @@
 
 labels: {}
 
+opnsense_alias_categories:
+  - "{{ opnsense_firewall_categories.containers.name }}"
+
 network:
   - name: "{{ container_network.name }}"
     ip: "{{ ip | default(omit) }}"

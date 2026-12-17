@@ -14,18 +14,58 @@
     group/oxlorg.opnsense.all: "{{ oxlorg_opnsense_module_defaults }}"
     oxlorg.opnsense.rule_multi:
       match_fields: ["interface", "description"]
+    oxlorg.opnsense.rule:
+      match_fields: ["interface", "description"]
 
   handlers:
+    - name: Reload firewall aliases
+      oxlorg.opnsense.reload:
+        target: alias
+
     - name: Reload firewall rules
       oxlorg.opnsense.reload:
         target: rule
 
   tasks:
-    - name: Alias
-      oxlorg.opnsense.alias_multi:
-        aliases:
+    - name: Get firewall categories
+      oxlorg.opnsense.raw:
+        module: firewall
+        controller: category
+        command: search_item
+      register: _categories
+
+    - name: Create firewall categories
+      oxlorg.opnsense.raw:
+        module: firewall
+        controller: category
+        command: add_item
+        action: post
+        data:
+          category:
+            name: "{{ item.name }}"
+            color: "{{ item.color }}"
+            auto: "0"
+      loop: "{{ opnsense_firewall_categories.values() | ansible.builtin.list }}"
+      when: item.name not in _categories.response.rows | map(attribute='name')
+      register: _category
+      failed_when: not ansible_check_mode and _category.response.result | default('') != 'saved'
+
+    # 26.7.11's alias_multi and rule_multi lose the category lookup when writing changes.
+    - name: Firewall aliases
+      oxlorg.opnsense.alias:
+        name: "{{ item.name }}"
+        type: "{{ item.type | ansible.builtin.default('host') }}"
+        content: "{{ item.content }}"
+        categories: "{{ item.categories }}"
+      loop: "{{ _aliases }}"
+      loop_control:
+        label: "{{ item.name }}"
+      notify: Reload firewall aliases
+      vars:
+        _aliases:
           -
             name: rfc1918
+            categories: ["{{ opnsense_firewall_categories.infrastructure.name }}"]
             type: network
             content:
               - 10.0.0.0/8
@@ -33,12 +73,15 @@
               - 192.168.0.0/16
           -
             name: calvin_pc
+            categories: ["{{ opnsense_firewall_categories.gaming.name }}"]
             content: "{{ networks.user.subnet | ansible.utils.nthhost(20) }}"
           -
             name: daikin_airbase
+            categories: ["{{ opnsense_firewall_categories.home_automation.name }}"]
             content: "{{ networks.iot.subnet | ansible.utils.nthhost(2) }}"
           -
             name: google_cast_devices
+            categories: ["{{ opnsense_firewall_categories.home_automation.name }}"]
             content:
               - "{{ networks.iot.subnet | ansible.utils.nthhost(41) }}"
               - "{{ networks.iot.subnet | ansible.utils.nthhost(42) }}"
@@ -47,11 +90,13 @@
               - "{{ networks.iot.subnet | ansible.utils.nthhost(45) }}"
           -
             name: google_dns
+            categories: ["{{ opnsense_firewall_categories.infrastructure.name }}"]
             content:
               - 8.8.8.8
               - 8.8.4.4
           -
             name: nvidia_gamestream_tcp
+            categories: ["{{ opnsense_firewall_categories.gaming.name }}"]
             type: port
             content:
               - 47984
@@ -59,6 +104,7 @@
               - 48010
           -
             name: nvidia_gamestream_udp
+            categories: ["{{ opnsense_firewall_categories.gaming.name }}"]
             type: port
             content:
               - 47998
@@ -68,16 +114,19 @@
               - 48010
           -
             name: home_assistant_targets
+            categories: ["{{ opnsense_firewall_categories.home_automation.name }}"]
             content:
               - "{{ networks.mgmt.subnet | ansible.utils.nthhost(1) }}" # opnsense
               - "{{ networks.mgmt.subnet | ansible.utils.nthhost(31) }}" # unifi network application
           -
             name: homepage_targets
+            categories: ["{{ opnsense_firewall_categories.monitoring.name }}"]
             content:
               - "{{ networks.mgmt.subnet | ansible.utils.nthhost(1) }}" # opnsense
               - "{{ networks.mgmt.subnet | ansible.utils.nthhost(31) }}" # unifi network application
           -
             name: denon_heos
+            categories: ["{{ opnsense_firewall_categories.home_automation.name }}"]
             type: port
             content:
               - 80
@@ -85,9 +134,17 @@
               - 60006
           -
             name: denon_avr
+            categories: ["{{ opnsense_firewall_categories.home_automation.name }}"]
             content: "{{ networks.iot.subnet | ansible.utils.nthhost(19) }}"
           -
+            name: nut_host
+            categories: ["{{ opnsense_firewall_categories.infrastructure.name }}"]
+            content:
+              - "{{ nut_host }}"
+
+          -
             name: bypass_vpn
+            categories: ["{{ opnsense_firewall_categories.vpn.name }}"]
             content:
               - "{{ networks.iot.subnet | ansible.utils.nthhost(16) }}"  # living room tv
               - "{{ networks.iot.subnet | ansible.utils.nthhost(17) }}"  # nvidia shield tv
@@ -97,88 +154,84 @@
               - "{{ networks.pub.subnet | ansible.utils.nthhost(4) }}"   # plex
               - "{{ networks.pub.subnet | ansible.utils.nthhost(8) }}"   # jdownloader
               - "{{ networks.pub.subnet | ansible.utils.nthhost(9) }}"   # changedetection
-          -
-            name: nut_host
-            content:
-              - "{{ nut_host }}"
 
     - name: Firewall Rules - floating
-      oxlorg.opnsense.rule_multi:
-        rules:
-          -
-            sequence: 1
-            interface: []
-            action: pass
-            source_net: any
-            destination_net: "{{ networks.user.subnet | ansible.utils.nthhost(10) }}"
-            description: Printer access
-          -
-            sequence: 2
-            interface: []
-            action: pass
-            protocol: TCP
-            source_net: any
-            destination_net: "nut_host"
-            destination_port: 3493
-            description: NUT access
-          -
-            sequence: 3
-            interface: []
-            action: pass
-            source_net: homepage
-            destination_net: homepage_targets
-            description: Homepage Widgets
-          -
-            sequence: 4
-            interface: []
-            action: pass
-            source_net: home_assistant
-            destination_net: home_assistant_targets
-            description: Home Assistant Integrations
-          -
-            sequence: 5
-            interface:
-              - "{{ networks.iot.opnsense_identifier }}"
-              - "{{ networks.pub.opnsense_identifier }}"
-            action: pass
-            protocol: TCP/UDP
-            source_net: "{{ networks.iot.opnsense_identifier }},{{ networks.pub.opnsense_identifier }}"
-            destination_net: traefik
-            destination_port: 443
-            description: Allow Traefik HTTPS
-          -
-            sequence: 6
-            interface:
-              - "{{ networks.iot.opnsense_identifier }}"
-              - "{{ networks.pub.opnsense_identifier }}"
-            action: pass
-            protocol: TCP
-            source_net: "{{ networks.iot.opnsense_identifier }},{{ networks.pub.opnsense_identifier }}"
-            destination_net: traefik
-            destination_port: 80
-            description: Allow Traefik HTTP
-          -
-            sequence: 7
-            interface:
-              - "{{ networks.iot.opnsense_identifier }}"
-              - "{{ networks.pub.opnsense_identifier }}"
-            action: pass
-            protocol: UDP
-            source_net: "{{ networks.iot.opnsense_identifier }},{{ networks.pub.opnsense_identifier }}"
-            destination_net: traefik
-            destination_port: 123
-            description: Allow Traefik NTP
-          -
-            sequence: 8
-            interface:
-              - "{{ networks.iot.opnsense_identifier }}"
-              - "{{ networks.pub.opnsense_identifier }}"
-            action: pass
-            source_net: bypass_vpn
-            destination_invert: true
-            destination_net: "rfc1918"
-            gateway: "WAN"
-            description: Bypass VPN
+      oxlorg.opnsense.rule:
+        sequence: "{{ item.sequence }}"
+        interface: []
+        action: pass
+        protocol: "{{ item.protocol | ansible.builtin.default(omit) }}"
+        source_net: "{{ item.source_net }}"
+        destination_net: "{{ item.destination_net }}"
+        destination_port: "{{ item.destination_port | ansible.builtin.default(omit) }}"
+        description: "{{ item.description }}"
+        categories: "{{ item.categories }}"
+      loop:
+        - sequence: 1
+          source_net: any
+          destination_net: "{{ networks.user.subnet | ansible.utils.nthhost(10) }}"
+          description: Printer access
+          categories: ["{{ opnsense_firewall_categories.infrastructure.name }}"]
+        - sequence: 2
+          protocol: TCP
+          source_net: any
+          destination_net: nut_host
+          destination_port: 3493
+          description: NUT access
+          categories: ["{{ opnsense_firewall_categories.infrastructure.name }}"]
+        - sequence: 3
+          source_net: homepage
+          destination_net: homepage_targets
+          description: Homepage Widgets
+          categories: ["{{ opnsense_firewall_categories.monitoring.name }}"]
+        - sequence: 4
+          source_net: home_assistant
+          destination_net: home_assistant_targets
+          description: Home Assistant Integrations
+          categories: ["{{ opnsense_firewall_categories.home_automation.name }}"]
+      notify: Reload firewall rules
+
+    - name: Firewall Rules - Traefik
+      oxlorg.opnsense.rule:
+        sequence: "{{ item.sequence }}"
+        interface:
+          - "{{ networks.iot.opnsense_identifier }}"
+          - "{{ networks.pub.opnsense_identifier }}"
+        action: pass
+        protocol: "{{ item.protocol }}"
+        source_net: "{{ networks.iot.opnsense_identifier }},{{ networks.pub.opnsense_identifier }}"
+        destination_net: traefik
+        destination_port: "{{ item.port }}"
+        description: "Allow Traefik {{ item.service }}"
+        categories: ["{{ opnsense_firewall_categories.reverse_proxy.name }}"]
+      loop:
+        - sequence: 5
+          protocol: TCP/UDP
+          port: 443
+          service: HTTPS
+        - sequence: 6
+          protocol: TCP
+          port: 80
+          service: HTTP
+        - sequence: 7
+          protocol: UDP
+          port: 123
+          service: NTP
+      notify: Reload firewall rules
+
+    - name: Firewall Rules - Bypass VPN
+      oxlorg.opnsense.rule:
+        sequence: 8
+        interface:
+          - "{{ networks.iot.opnsense_identifier }}"
+          - "{{ networks.pub.opnsense_identifier }}"
+        action: pass
+        source_net: bypass_vpn
+        destination_invert: true
+        destination_net: "rfc1918"
+        gateway: "WAN"
+        description: Bypass VPN
+        categories: ["{{ opnsense_firewall_categories.vpn.name }}"]
       notify: Reload firewall rules
 
     - name: Firewall Rules - mgmt
@@ -240,33 +293,24 @@
             source_net: "{{ networks.iot.opnsense_identifier }}"
             destination_net: "{{ networks.pub.opnsense_identifier }}"
             description: Allow pub network
-          -
-            sequence: 3
-            interface: "{{ networks.iot.opnsense_identifier }}"
-            action: pass
-            protocol: "TCP"
-            source_net: "{{ networks.iot.opnsense_identifier }}"
-            destination_net: calvin_pc
-            destination_port: nvidia_gamestream_tcp
-            description: Allow NVIDIA Gamestream TCP
-          -
-            sequence: 4
-            interface: "{{ networks.iot.opnsense_identifier }}"
-            action: pass
-            protocol: "UDP"
-            source_net: "{{ networks.iot.opnsense_identifier }}"
-            destination_net: calvin_pc
-            destination_port: nvidia_gamestream_udp
-            description: Allow NVIDIA Gamestream UDP
-          -
-            sequence: 100
-            interface: "{{ networks.iot.opnsense_identifier }}"
-            action: pass
-            source_net: "{{ networks.iot.opnsense_identifier }}"
-            destination_invert: true
-            destination_net: "rfc1918"
-            gateway: "VPN_WINDSCRIBE_SYDNEY"
-            description: Gateway
+      notify: Reload firewall rules
+
+    - name: Firewall Rules - NVIDIA Gamestream
+      oxlorg.opnsense.rule:
+        sequence: "{{ item.sequence }}"
+        interface: "{{ networks.iot.opnsense_identifier }}"
+        action: pass
+        protocol: "{{ item.protocol }}"
+        source_net: "{{ networks.iot.opnsense_identifier }}"
+        destination_net: calvin_pc
+        destination_port: "nvidia_gamestream_{{ item.protocol | ansible.builtin.lower }}"
+        description: "Allow NVIDIA Gamestream {{ item.protocol }}"
+        categories: ["{{ opnsense_firewall_categories.gaming.name }}"]
+      loop:
+        - sequence: 3
+          protocol: TCP
+        - sequence: 4
+          protocol: UDP
       notify: Reload firewall rules
 
     - name: Firewall Rules - pub
@@ -286,15 +330,22 @@
             source_net: "{{ networks.pub.opnsense_identifier }}"
             destination_net: "{{ networks.iot.opnsense_identifier }}"
             description: Allow iot network
-          -
-            sequence: 100
-            interface: "{{ networks.pub.opnsense_identifier }}"
-            action: pass
-            source_net: "{{ networks.pub.opnsense_identifier }}"
-            destination_invert: true
-            destination_net: "rfc1918"
-            gateway: "VPN_WINDSCRIBE_SYDNEY"
-            description: Gateway
+      notify: Reload firewall rules
+
+    - name: Firewall Rules - VPN gateway
+      oxlorg.opnsense.rule:
+        sequence: 100
+        interface: "{{ item }}"
+        action: pass
+        source_net: "{{ item }}"
+        destination_invert: true
+        destination_net: "rfc1918"
+        gateway: "VPN_WINDSCRIBE_SYDNEY"
+        categories: ["{{ opnsense_firewall_categories.vpn.name }}"]
+        description: Gateway
+      loop:
+        - "{{ networks.iot.opnsense_identifier }}"
+        - "{{ networks.pub.opnsense_identifier }}"
       notify: Reload firewall rules
 
     - name: Firewall Rules - guest
@@ -319,42 +370,39 @@
       notify: Reload firewall rules
 
     - name: Firewall Rules - vpn home
-      oxlorg.opnsense.rule_multi:
-        rules:
-          -
-            sequence: 1
-            interface: "{{ networks.vpn_home.opnsense_identifier }}"
-            action: pass
-            source_net: "{{ networks.vpn_home.opnsense_identifier }}"
-            destination_net: any
-            description: Allow all
+      oxlorg.opnsense.rule:
+        sequence: 1
+        interface: "{{ networks.vpn_home.opnsense_identifier }}"
+        action: pass
+        source_net: "{{ networks.vpn_home.opnsense_identifier }}"
+        destination_net: any
+        categories: ["{{ opnsense_firewall_categories.vpn.name }}"]
+        description: Allow all
       notify: Reload firewall rules
 
     - name: Firewall Rules - vpn windscribe sydney
-      oxlorg.opnsense.rule_multi:
-        rules:
-          -
-            sequence: 1
-            interface: "{{ networks.vpn_windscribe_sydney.opnsense_identifier }}"
-            action: pass
-            protocol: TCP/UDP
-            source_net: any
-            destination_net: qbittorrent
-            destination_port: 10033
-            replyto: "VPN_WINDSCRIBE_SYDNEY"
-            description: qBittorrent
+      oxlorg.opnsense.rule:
+        sequence: 1
+        interface: "{{ networks.vpn_windscribe_sydney.opnsense_identifier }}"
+        action: pass
+        protocol: TCP/UDP
+        source_net: any
+        destination_net: qbittorrent
+        destination_port: 10033
+        replyto: "VPN_WINDSCRIBE_SYDNEY"
+        description: qBittorrent
+        categories: ["{{ opnsense_firewall_categories.vpn.name }}"]
       notify: Reload firewall rules
 
     - name: Firewall Rules - wan
-      oxlorg.opnsense.rule_multi:
-        rules:
-          -
-            sequence: 1
-            interface: "{{ networks.wan.opnsense_identifier }}"
-            action: pass
-            protocol: UDP
-            source_net: "any"
-            destination_net: "{{ networks.wan.opnsense_identifier }}ip"
-            destination_port: 51820
-            description: WireGuard
+      oxlorg.opnsense.rule:
+        sequence: 1
+        interface: "{{ networks.wan.opnsense_identifier }}"
+        action: pass
+        protocol: UDP
+        source_net: "any"
+        destination_net: "{{ networks.wan.opnsense_identifier }}ip"
+        destination_port: 51820
+        description: WireGuard
+        categories: ["{{ opnsense_firewall_categories.vpn.name }}"]
       notify: Reload firewall rules

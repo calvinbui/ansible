@@ -1,5 +1,28 @@
 ---
 
+opnsense_firewall_categories:
+  containers:
+    name: Containers
+    color: "2563eb"
+  vpn:
+    name: VPN
+    color: "ea580c"
+  reverse_proxy:
+    name: Reverse Proxy
+    color: "16a34a"
+  infrastructure:
+    name: Infrastructure
+    color: "9333ea"
+  home_automation:
+    name: Home Automation
+    color: "eab308"
+  gaming:
+    name: Gaming
+    color: "dc2626"
+  monitoring:
+    name: Monitoring
+    color: "06b6d4"
+
 oxlorg_opnsense_module_defaults:
   firewall: "opnsense-web.{{ common_local_tld }}"
   api_key: !vault |
