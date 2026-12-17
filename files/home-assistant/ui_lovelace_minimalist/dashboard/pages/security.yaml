@@ -36,18 +36,24 @@ cards:
         name: 🛎️ Doorbell
         <<: *security_card_title
       -
-        type: custom:webrtc-camera
-        server: http://go2rtc:1984/
-        streams:
-          - url: reolink_doorbell
-        muted: true
-        background: false
-        ui: false
-        poster: /local/camera-poster.jpg
-        style: >-
-          .screenshot {display: none}
-          .pictureinpicture {display: none}
-          .mode {display: none}
+        # HTTPS dashboards cannot embed the tablets' HTTP player.
+        type: custom:config-template-card
+        entities: []
+        variables:
+          - window.location.protocol === 'https:'
+        card:
+          type: "${vars[0] ? 'custom:webrtc-camera' : 'iframe'}"
+          url: "${vars[0] ? 'reolink_doorbell' : 'http://go2rtc:1984/stream.html?src=reolink_doorbell&mode=webrtc&media=video'}"
+          aspect_ratio: 75%
+          server: http://go2rtc:1984/
+          muted: true
+          background: false
+          ui: false
+          poster: /local/camera-poster.jpg
+          style: >-
+            .screenshot {display: none}
+            .pictureinpicture {display: none}
+            .mode {display: none}
 
   - type: vertical-stack
     cards:
