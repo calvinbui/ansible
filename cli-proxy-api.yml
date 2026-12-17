@@ -95,7 +95,7 @@
       ansible.builtin.include_role:
         name: podman_container
       vars:
-        image: docker.io/eceasy/cli-proxy-api:v8.1.28
+        image: docker.io/eceasy/cli-proxy-api:v8.1.29
         env:
           TZ: "{{ common_timezone }}"
 
