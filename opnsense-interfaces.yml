@@ -1,9 +1,5 @@
 ---
 
-# TODO: When available in the deployed oxlorg.opnsense collection:
-#   - interface assignments
-#   - gateway groups
-
 - hosts: localhost
 
   become: false
@@ -24,6 +20,8 @@
       wan: ix1
       vlan: ix0
 
+    opnsense_gateway_groups: []
+
   module_defaults:
     group/oxlorg.opnsense.all: "{{ oxlorg_opnsense_module_defaults }}"
 
@@ -35,6 +33,14 @@
     - name: Reload LAGG
       oxlorg.opnsense.reload:
         target: interface_lagg
+
+    - name: Reload interface assignments
+      oxlorg.opnsense.reload:
+        target: interface_assignment
+
+    - name: Reload gateway groups
+      oxlorg.opnsense.reload:
+        target: gateway_group
 
   tasks:
     - name: Gateway - WAN
@@ -67,3 +73,36 @@
         proto: failover
         lagghash: []
       notify: Reload LAGG
+
+    - name: Apply VLANs and LAGG before assigning devices
+      ansible.builtin.meta: flush_handlers
+
+    - name: Interface - Assignments
+      oxlorg.opnsense.interface_assignment:
+        identifier: "{{ item.value.opnsense_identifier }}"
+        device: "{{ (opnsense_hardware_interfaces.vlan ~ '_vlan' ~ item.value.vlan) if item.value.vlan is defined else _devices[item.key] }}"
+        description: "{{ omit if item.key == 'wan' else item.value.opnsense_name | ansible.builtin.default(item.key | ansible.builtin.upper) }}"
+        lock: false
+      vars:
+        _devices:
+          lan: lagg0
+          wan: "{{ opnsense_hardware_interfaces.wan }}"
+          vpn_home: wg0
+          vpn_windscribe_sydney: wg1
+      loop: "{{ networks | ansible.builtin.dict2items }}"
+      loop_control:
+        label: "{{ item.key }}"
+      notify: Reload interface assignments
+
+    - name: Gateway - Groups
+      oxlorg.opnsense.gateway_group:
+        name: "{{ item.name }}"
+        description: "{{ item.description | ansible.builtin.default(omit) }}"
+        trigger: "{{ item.trigger | ansible.builtin.default(omit) }}"
+        tier1: "{{ item.tier1 }}"
+        tier2: "{{ item.tier2 | ansible.builtin.default(omit) }}"
+        tier3: "{{ item.tier3 | ansible.builtin.default(omit) }}"
+        tier4: "{{ item.tier4 | ansible.builtin.default(omit) }}"
+        tier5: "{{ item.tier5 | ansible.builtin.default(omit) }}"
+      loop: "{{ opnsense_gateway_groups }}"
+      notify: Reload gateway groups

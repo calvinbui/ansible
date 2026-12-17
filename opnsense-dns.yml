@@ -35,6 +35,7 @@
         hostname: "*"
         domain: "{{ common_tld }}"
         value: "{{ traefik_ip }}"
+        add_ptr: true
         description: "Internal resolution for {{ common_tld }}"
         match_fields:
           - description
@@ -80,7 +81,7 @@
         local_ttl: 0
 
         # DNS Query Forwarding
-        resolv_system: true
+        resolv_system: false
         forward_private_reverse: false
 
         # DHCP
@@ -98,23 +99,30 @@
         end_addr: "{{ item.value.dhcp_pool.end }}"
         lease_time: 86400
         domain: "{{ common_local_tld }}"
-        ra_mode: []
         description: "{{ item.value.name }}"
       loop: "{{ networks | ansible.builtin.dict2items }}"
       when: item.value.dhcp_pool is defined
       notify: Reload dnsmasq
 
     - name: Dnsmasq - Hosts
-      oxlorg.opnsense.dnsmasq_host:
-        host: "{{ item.hostname }}"
-        domain: "{{ common_local_tld }}"
-        local: true
-        ip:
-          - "{{ item.ip }}"
-        hardware_addr: "{{ item.mac | ansible.builtin.default(omit) }}"
-        description: "{{ item.hostname }} - Created by Ansible"
-        comments: "{{ item.comment | ansible.builtin.default(omit) }}"
-      loop: "{{ opnsense_dhcp_reservations }}"
+      oxlorg.opnsense.dnsmasq_host_multi:
+        hosts: >-
+          {%- set hosts = [] -%}
+          {%- for reservation in opnsense_dhcp_reservations -%}
+            {%- set host = {
+              'host': reservation.hostname,
+              'domain': common_local_tld,
+              'local': true,
+              'ip': [reservation.ip],
+              'hardware_addr': reservation.mac | ansible.builtin.default([]),
+              'description': reservation.hostname ~ ' - Created by Ansible'
+            } -%}
+            {%- if reservation.comment is defined -%}
+              {%- set _ = host.update({'comments': reservation.comment}) -%}
+            {%- endif -%}
+            {%- set _ = hosts.append(host) -%}
+          {%- endfor -%}
+          {{ hosts }}
       notify: Reload dnsmasq
 
     - name: Unbound - Forward internal domain to dnsmasq
@@ -143,20 +151,24 @@
         - ARM64
 
     - name: Dnsmasq - DHCP options
-      oxlorg.opnsense.dnsmasq_option:
-        type: match
-        option: 93
-        set_tag: "{{ item.tag }}"
-        value: "{{ item.value }}"
-        description: "{{ item.tag }}"
+      oxlorg.opnsense.dnsmasq_option_multi:
+        options:
+          - type: match
+            option: 93
+            set_tag: BIOS
+            value: "0"
+            description: BIOS
+          - type: match
+            option: 93
+            set_tag: EFI
+            value: "7"
+            description: EFI
+          - type: match
+            option: 93
+            set_tag: ARM64
+            value: "11"
+            description: ARM64
       notify: Reload dnsmasq
-      loop:
-        - tag: BIOS
-          value: 0
-        - tag: EFI
-          value: 7
-        - tag: ARM64
-          value: 11
 
     - name: Dnsmasq - DHCP Boot
       oxlorg.opnsense.dnsmasq_boot:
