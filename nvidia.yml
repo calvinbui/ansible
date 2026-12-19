@@ -1,0 +1,49 @@
+---
+
+- hosts: homeserver
+
+  handlers:
+    - name: Reboot
+      ansible.builtin.reboot:
+        reboot_timeout: 360
+
+  tasks:
+    # https://docs.nvidia.com/datacenter/tesla/driver-installation-guide/debian.html
+    - name: Enable NVIDIA repository
+      ansible.builtin.apt:
+        deb: "https://developer.download.nvidia.com/compute/cuda/repos/{{ ansible_facts['distribution'] | lower }}{{ ansible_facts['distribution_major_version'] }}/{{ ansible_facts['architecture'] }}/cuda-keyring_1.1-1_all.deb"
+      register: _nvidia_repository
+
+    # https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html
+    - name: Install NVIDIA drivers and Container Toolkit for Podman
+      ansible.builtin.apt:
+        name:
+          - nvidia-driver-cuda
+          - nvidia-kernel-open-dkms
+          - nvidia-container-toolkit-base
+        state: present
+        update_cache: true
+        cache_valid_time: "{{ 0 if _nvidia_repository.changed else 86400 }}"
+      notify: Reboot
+
+    - name: Reboot before checking the NVIDIA driver
+      ansible.builtin.meta: flush_handlers
+
+    # DKMS can leave the running kernel without a usable driver after a kernel upgrade.
+    - name: Verify NVIDIA GPU detection
+      ansible.builtin.command: nvidia-smi --id=0 --query-gpu=name,driver_version --format=csv,noheader
+      changed_when: false
+
+    - name: Install tools
+      ansible.builtin.apt:
+        name: nvtop
+        state: present
+
+    # https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/cdi-support.html
+    - name: Wait for NVIDIA CDI devices
+      ansible.builtin.command: nvidia-ctk cdi list
+      changed_when: false
+      register: _command_result
+      until: _command_result.rc == 0 and 'nvidia.com/gpu=all' in _command_result.stdout_lines
+      retries: 10
+      delay: 3
