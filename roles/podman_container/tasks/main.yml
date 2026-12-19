@@ -153,6 +153,7 @@
     delete_volumes: "{{ delete_volumes | ansible.builtin.default(true) }}"
     tmpfs: "{{ tmpfs | ansible.builtin.default(omit) }}"
     shm_size: "{{ shm_size | ansible.builtin.default(omit) }}"
+    ulimit: "{{ ulimit | ansible.builtin.default(omit) }}"
 
     network: "{{ container_network_list }}"
     dns: "{{ container_network.subnet | ansible.builtin.default(omit) | ansible.utils.ipaddr('address') }}"

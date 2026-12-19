@@ -62,6 +62,8 @@ borgmatic_backups:
       - "/mnt/source/renovate"
       - "/mnt/source/immich/ml-cache"
       - "/mnt/source/llama-cpp/models"
+      - "/mnt/source/strata/Strata-data/models"
+      - "/mnt/source/strata/source"
       - "/mnt/source/dawarich/photon/photon_data"
       - "/mnt/source/agentgateway/data/request-logs.db*"
       - "/mnt/source/happier-dev-box/home/.local/share/uv"

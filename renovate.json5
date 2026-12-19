@@ -255,6 +255,11 @@
       versionCompatibility: '^(?<version>.*)-(?<compatibility>.*)$',
       sourceUrl: 'https://github.com/NVIDIA/dcgm-exporter',
     },
+    /* strata */
+    {
+      matchPackageNames: ['ghcr.io/niko1221/strata'],
+      versioning: 'regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-(?<compatibility>cuda13)$',
+    },
     /* sonarr */
     {
       matchPackageNames: ['/.*\\/sonarr$/'],

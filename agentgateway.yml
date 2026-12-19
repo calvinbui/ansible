@@ -97,6 +97,14 @@
                 params:
                   baseUrl: http://llama-cpp:8080/v1
                   apiKey: "$LLAMA_CPP_API_KEY"
+              - name: strata
+                provider:
+                  custom:
+                    formats:
+                      - type: completions
+                params:
+                  baseUrl: http://strata:8080/v1
+                  apiKey: "$STRATA_API_KEY"
             models:
           {% for model in ai_models.values() %}
               - name: {{ model.name | ansible.builtin.to_json }}
@@ -108,7 +116,7 @@
                   reference: llama-cpp
               - name: {{ ai_local_model.name | ansible.builtin.to_json }}
                 provider:
-                  reference: llama-cpp
+                  reference: strata
 
           ui:
             policies:
@@ -135,6 +143,7 @@
           AGENTGATEWAY_API_KEY_HASH: "sha256:{{ agentgateway_api_key | ansible.builtin.hash('sha256') }}"
           CLI_PROXY_API_KEY: "{{ cli_proxy_api_key }}"
           LLAMA_CPP_API_KEY: "{{ llama_cpp_api_key }}"
+          STRATA_API_KEY: "{{ strata_api_key }}"
 
           OIDC_CLIENT_SECRET: "{{ oidc_auth.agentgateway.secret }}"
           OIDC_COOKIE_SECRET: !vault |
