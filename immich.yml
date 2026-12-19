@@ -118,6 +118,9 @@
       vars:
         container_name: "{{ application }}-machine-learning"
         image: ghcr.io/immich-app/immich-machine-learning:v3.4.3-openvino
+        env:
+          # Legacy PP-OCRv5 recognition fails OpenVINO shape validation: https://github.com/immich-app/immich/issues/33546
+          MACHINE_LEARNING_MODEL_REVISION: v2
         blackbox:
           protocol: http
           host: "{{ application }}-machine-learning.{{ common_local_tld }}:3003"
