@@ -188,6 +188,14 @@
             '0x00158d008b3d10f4':
               friendly_name: Coffee Machine Switch
 
+            # Tuya Door and Window (TS0203)
+            '0xa4c13881e2bcffff':
+              friendly_name: Side Gate Door Sensor
+
+            # HOBEIAN Door/window sensor (ZG-102ZA)
+            '0xa4c138215c1ca9ce':
+              friendly_name: Garage Charger Holder Sensor
+
             # Aqara Door and Window (MCCGQ11LM)
             '0x00158d008afd5a2c':
               friendly_name: Under Stairs Door Sensor
