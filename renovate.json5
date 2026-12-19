@@ -248,6 +248,13 @@
       automerge: true,
       ignoreTests: true,
     },
+    /* nvidia dcgm-exporter */
+    {
+      matchPackageNames: ['nvcr.io/nvidia/k8s/dcgm-exporter'],
+      versioning: 'loose',
+      versionCompatibility: '^(?<version>.*)-(?<compatibility>.*)$',
+      sourceUrl: 'https://github.com/NVIDIA/dcgm-exporter',
+    },
     /* sonarr */
     {
       matchPackageNames: ['/.*\\/sonarr$/'],

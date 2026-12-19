@@ -1,0 +1,22 @@
+---
+
+# Run nvidia.yml first to install the driver and configure CDI.
+- hosts: homeserver
+
+  vars:
+    application: nvidia-dcgm-exporter
+
+    container_network: "{{ networks.pub }}"
+
+  tasks:
+    - name: Create container
+      ansible.builtin.include_role:
+        name: podman_container
+      vars:
+        image: nvcr.io/nvidia/k8s/dcgm-exporter:4.5.2-4.8.1-ubuntu22.04
+        cap_add:
+          - SYS_ADMIN
+        device:
+          - nvidia.com/gpu=all
+        metrics:
+          - port: 9400
