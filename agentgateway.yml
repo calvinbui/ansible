@@ -93,7 +93,6 @@
                 provider:
                   custom:
                     formats:
-                      - type: completions
                       - type: embeddings
                 params:
                   baseUrl: http://llama-cpp:8080/v1

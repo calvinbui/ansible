@@ -32,7 +32,6 @@ ai_embedding_model:
 
 ai_local_model:
   name: qwen4-35b-a3b-abliterated
-  hf_repo: SC117/Qwen4-35B-A3B-abliterated-UD-GGUF:UD-Q6_K_XL
 
 claude_code_oauth_token: !vault |
   $ANSIBLE_VAULT;1.1;AES256

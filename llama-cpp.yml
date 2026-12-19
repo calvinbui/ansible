@@ -38,42 +38,19 @@
 
           [*]
           dedup-cache-models = true
-          {% for model in llama_cpp_models %}
 
-          [{{ model.name }}]
-          {% for key, value in model.options.items() %}
-          {{ key }} = {{ value }}
-          {% endfor %}
-          {% endfor %}
-      vars:
-        llama_cpp_models:
-          - name: "{{ ai_embedding_model.name }}"
-            options:
-              hf-repo: "{{ ai_embedding_model.hf_repo }}"
-              embedding: "true"
-              # Reserve 8K per slot; llama.cpp sizes the shared cache for all slots.
-              kv-unified-per-slot: 8192
-              batch-size: 8192
-              ubatch-size: 8192
-          - name: "{{ ai_local_model.name }}"
-            options:
-              hf-repo: "{{ ai_local_model.hf_repo }}"
-              # All slots share one unified KV pool. Two full 64K requests (the
-              # limit OpenCode is given) must fit at once, so size it for both.
-              ctx-size: 131072
-              sleep-idle-seconds: 1800
-              # Measured with llama bench on the i7-14700: generation is fastest on the
-              # 8 P-cores, prompt processing on 20 threads.
-              threads: 8
-              threads-batch: 20
-              spec-type: draft-mtp
+          [{{ ai_embedding_model.name }}]
+          hf-repo = {{ ai_embedding_model.hf_repo }}
+          embedding = true
+          kv-unified-per-slot = 8192
+          batch-size = 8192
+          ubatch-size = 8192
       notify: Restart
 
     - name: Create container
       ansible.builtin.include_role:
         name: podman_container
       vars:
-        # Qwen4 MTP drafting needs build 13077+, which has no server-vX.Y.Z tag yet.
         image: ghcr.io/ggml-org/llama.cpp:server-b13186
         env:
           LLAMA_API_KEY: "{{ llama_cpp_api_key }}"
@@ -88,6 +65,6 @@
           name: llama.cpp
           group: AI
           weight: 275
-          description: "Local AI models and embeddings"
+          description: "Local AI embeddings"
         blackbox:
           path: /health
