@@ -75,7 +75,7 @@
         name: podman_container
       vars:
         container_name: shlink
-        image: ghcr.io/getshlink/shlink:5.1.9
+        image: ghcr.io/getshlink/shlink:5.2.0
         env:
           # General
           DEFAULT_DOMAIN: "{{ shlink_domain }}"
