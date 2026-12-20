@@ -35,25 +35,17 @@
     - name: Clone
       ansible.builtin.git:
         repo: "https://github.com/TheSpaghettiDetective/obico-server.git"
-        version: release
+        version: 2026.12.5
         dest: "{{ config_directory }}/repo"
         update: true
       register: _obico_repo_updated
 
-    - name: Add podman registry alias for thespaghettidetective/ml_api_base
-      become: true
-      community.general.ini_file:
-        path: /etc/containers/registries.conf
-        section: aliases
-        option: '"thespaghettidetective/ml_api_base"'
-        value: '"docker.io/thespaghettidetective/ml_api_base"'
-        mode: '0644'
-        create: true
-
     - name: Build ml_api image
       containers.podman.podman_image:
-        name: "{{ application }}-ml_api"
+        name: "{{ application }}-ml_api-intel"
         path: "{{ config_directory }}/repo/ml_api"
+        build:
+          file: "{{ config_directory }}/repo/ml_api/Dockerfile.intel"
         state: build
         force: "{{ true if _obico_repo_updated.changed else false }}"
 
@@ -62,31 +54,21 @@
         name: podman_container
       vars:
         container_name: "{{ application }}-ml_api"
-        image: "localhost/{{ application }}-ml_api:latest"
-        command:
-          - bash
-          - -c
-          - "gunicorn --bind 0.0.0.0:3333 --workers 1 wsgi"
+        image: "localhost/{{ application }}-ml_api-intel:latest"
         env:
           DEBUG: "False"
           FLASK_APP: "server.py"
-          HAS_GPU: "True"
+          ML_API_GPU_PROVIDER: OpenVINOExecutionProvider
+          ML_API_OPENVINO_DEVICE: GPU
+          PYTHONUNBUFFERED: "1"
+        device:
+          - /dev/dri:/dev/dri
         blackbox:
           protocol: http
           host: "{{ application }}-ml_api.{{ common_local_tld }}:3333"
           path: /hc/
         labels:
           - com.centurylinklabs.watchtower.enable=false
-
-    - name: Add podman registry alias for thespaghettidetective/web
-      become: true
-      community.general.ini_file:
-        path: /etc/containers/registries.conf
-        section: aliases
-        option: '"thespaghettidetective/web"'
-        value: '"docker.io/thespaghettidetective/web"'
-        mode: '0644'
-        create: true
 
     - name: Build backend image
       containers.podman.podman_image:
