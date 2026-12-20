@@ -1,0 +1,40 @@
+---
+
+- hosts: homeserver
+
+  vars:
+    application: grafana-mcp
+
+    # Next to Grafana, since the pub network can't reach it
+    container_network: "{{ networks.user }}"
+
+  tasks:
+    - name: Create MCP server
+      ansible.builtin.include_role:
+        name: podman_container
+      vars:
+        image: docker.io/grafana/mcp-grafana:2.10.0
+        command:
+          - --transport=streamable-http
+          - --address=0.0.0.0:8000
+          - --allowed-hosts={{ application }}:8000,{{ application }}.{{ common_local_tld }}:8000
+          # Only dashboard work: finding, reading and editing dashboards,
+          # plus the datasource and metric discovery needed to write panel queries
+          - --enabled-tools=search,dashboard,folder,datasource,prometheus,navigation
+          - --usage-stats=disabled
+        env:
+          GRAFANA_URL: "http://grafana.{{ common_local_tld }}:3000"
+          # Token for the "mcp-grafana" service account (Editor role)
+          GRAFANA_SERVICE_ACCOUNT_TOKEN: !vault |
+            $ANSIBLE_VAULT;1.1;AES256
+            64376235313534633838396365643433316131396563323834616163633230333139653439653838
+            3636626136353831333962376532333730663231643934370a353335373866363766316337376136
+            31663635333066626535323434333663393262313363393730383062333137646235353462336637
+            3566666236383966350a313435383162393532656139353938323138373531313363306162376637
+            36363633363033646133383236346335623432633861383930386236366134333333623330356463
+            3334376562633631343537343836313065303130343234636536
+          MCP_GRAFANA_SERVER_TOKEN: "{{ mcp_tokens.grafana_mcp }}"
+        blackbox:
+          protocol: http
+          host: "{{ application }}.{{ common_local_tld }}:8000"
+          path: /healthz
