@@ -118,6 +118,39 @@
                 provider:
                   reference: strata
 
+          mcp:
+            port: 8000
+            policies:
+              mcpAuthentication:
+                issuer: "{{ oidc_base_url }}"
+                audiences: ["{{ oidc_auth['grafana-mcp'].mcp_resource }}"]
+                jwks:
+                  url: "{{ oidc_base_url }}/jwks.json"
+                jwtValidationOptions:
+                  requiredClaims: [exp, sub]
+                resourceMetadata:
+                  resource: "{{ oidc_auth['grafana-mcp'].mcp_resource }}"
+                  authorizationServers: ["{{ oidc_base_url }}"]
+                  scopesSupported: ["{{ oidc_auth['grafana-mcp'].mcp_scope }}"]
+                  bearerMethodsSupported: [header]
+              authorization:
+                rules:
+                  - require: >-
+                      jwt.client_id == "grafana-mcp" && jwt.preferred_username != "" &&
+                      "{{ oidc_auth['grafana-mcp'].mcp_scope }}" in (has(jwt.scp) ? jwt.scp : jwt.scope.split(" "))
+            targets:
+              - name: grafana
+                mcp:
+                  host: "http://grafana-mcp.{{ common_local_tld }}:8000/mcp"
+                policies:
+                  requestHeaderModifier:
+                    remove: [X-Grafana-Service-Account-Token, X-Grafana-API-Key, X-Grafana-Org-Id, X-Grafana-URL]
+                  backendAuth:
+                    passthrough:
+                      location:
+                        header:
+                          name: X-JWT-Assertion
+
           ui:
             policies:
               oidc:
@@ -161,6 +194,9 @@
           - "{{ config_directory }}/data:/data"
         traefik:
           - port: 4000
+          - name: grafana-mcp
+            port: 8000
+            rule: Host(`grafana-mcp.{{ common_tld }}`) && (Path(`/mcp`) || Path(`/.well-known/oauth-protected-resource/mcp`))
         blackbox:
           protocol: http
           host: "{{ application }}.{{ common_local_tld }}:15021"

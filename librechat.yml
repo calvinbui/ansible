@@ -138,6 +138,7 @@
             allowedAddresses:
               - "actual-mcp-server:3600"
               - "garmin-mcp:8000"
+              - "grafana-mcp.{{ common_tld }}:443"
               - "home-assistant-mcp:8086"
               - "nextcloud-mcp:8000"
               - "obsidian-mcp.{{ common_tld }}:443"
@@ -166,6 +167,20 @@
               type: streamable-http
               url: http://garmin-mcp:8000/mcp
               requiresOAuth: false
+              timeout: 600000
+
+            grafana-mcp:
+              title: Grafana
+              description: Find, read and edit Grafana dashboards and query metrics
+              type: streamable-http
+              url: "{{ oidc_auth['grafana-mcp'].mcp_resource }}"
+              requiresOAuth: true
+              oauth:
+                client_id: grafana-mcp
+                authorization_url: "{{ oidc_auth_url }}"
+                token_url: "{{ oidc_token_url }}"
+                token_endpoint_auth_methods_supported: ["none"]
+                scope: "openid offline_access {{ oidc_auth['grafana-mcp'].mcp_scope }}"
               timeout: 600000
 
             home-assistant-mcp:

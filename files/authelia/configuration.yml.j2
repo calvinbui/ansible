@@ -93,6 +93,8 @@ identity_providers:
 
     # https://www.authelia.com/integration/openid-connect/openid-connect-1.0-claims/#restore-functionality-prior-to-claims-parameter
     claims_policies:
+      grafana-mcp_claims_policy:
+        access_token: ['preferred_username']
       karakeep_claims_policy:
         id_token: ['email']
       lubelogger_claims_policy:
@@ -107,8 +109,10 @@ identity_providers:
           rustfs_policy: {}
 
     scopes:
-      obsidian:
+      {%- for client in oidc_auth.values() if client.mcp_scope is defined %}
+      {{ client.mcp_scope }}:
         claims: ['preferred_username']
+      {%- endfor %}
       rustfs:
         claims: ['rustfs_policy']
 
@@ -183,7 +187,7 @@ identity_providers:
           - code
         {%- endif %}
 
-        {%- if k in ["karakeep", "lubelogger", "nextcloud", "otf", "rustfs"] %}
+        {%- if k in ["grafana-mcp", "karakeep", "lubelogger", "nextcloud", "otf", "rustfs"] %}
         claims_policy: {{ k }}_claims_policy
         {%- endif %}
       {%- endfor %}

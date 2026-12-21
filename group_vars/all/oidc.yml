@@ -130,6 +130,14 @@ oidc_auth:
       39373734376361393433646139363262346564636534373633343331353731343537326562396162
       39616137376632376435
 
+  grafana-mcp:
+    authorization_policy: family
+    mcp_resource: "https://grafana-mcp.{{ common_tld }}/mcp"
+    mcp_scope: grafana
+    redirect_uris:
+      - "https://librechat.{{ common_tld }}/api/mcp/grafana-mcp/oauth/callback"
+      - "http://127.0.0.1:19876/callback"  # OpenCode
+
   happier:
     redirect_uris:
       - "https://happier.{{ common_tld }}/v1/oauth/{{ oidc_provider }}/callback"

@@ -105,6 +105,16 @@
           GF_AUTH_GENERIC_OAUTH_GROUPS_ATTRIBUTE_PATH: groups
           GF_AUTH_GENERIC_OAUTH_NAME_ATTRIBUTE_PATH: name
 
+          # Match existing Grafana logins without provisioning users or changing their roles.
+          GF_AUTH_JWT_ENABLED: "true"
+          GF_AUTH_JWT_HEADER_NAME: X-JWT-Assertion
+          GF_AUTH_JWT_USERNAME_CLAIM: preferred_username
+          GF_AUTH_JWT_JWK_SET_URL: "{{ oidc_base_url }}/jwks.json"
+          GF_AUTH_JWT_EXPECT_CLAIMS: >-
+            {{ {'iss': oidc_base_url, 'aud': oidc_auth['grafana-mcp'].mcp_resource, 'client_id': 'grafana-mcp'} | ansible.builtin.to_json }}
+          GF_AUTH_JWT_AUTO_SIGN_UP: "false"
+          GF_AUTH_JWT_SKIP_ORG_ROLE_SYNC: "true"
+
           GF_NEWS_NEWS_FEED_ENABLED: "FALSE"
 
           GF_DATE_FORMATS_DEFAULT_TIMEZONE: "{{ common_timezone }}"
@@ -120,6 +130,14 @@
           - "{{ config_directory }}/provisioning:/etc/grafana/provisioning"
         traefik:
           - port: 3000
+            middlewares:
+              - "{{ application }}-strip-mcp-jwt"
+          # Grafana MCP connects over HTTPS from pub. Grafana verifies the JWT.
+          - name: "{{ application }}-mcp-api"
+            port: 3000
+            rule: Host(`{{ application }}.{{ common_tld }}`) && ClientIP(`{{ networks.pub.subnet | ansible.utils.ipaddr('subnet') }}`) && (PathPrefix(`/api/`) || PathPrefix(`/apis/`))
+        labels:
+          - "traefik.http.middlewares.{{ application }}-strip-mcp-jwt.headers.customrequestheaders.X-JWT-Assertion="
         homepage:
           group: Monitoring
           weight: 100
