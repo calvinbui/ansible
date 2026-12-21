@@ -139,7 +139,7 @@
               - "actual-mcp-server.{{ common_tld }}:443"
               - "garmin-mcp.{{ common_tld }}:443"
               - "grafana-mcp.{{ common_tld }}:443"
-              - "home-assistant-mcp:8086"
+              - "home-assistant-mcp.{{ common_tld }}:443"
               - "nextcloud-mcp.{{ common_tld }}:443"
               - "obsidian-mcp.{{ common_tld }}:443"
               - "{{ oidc_provider }}.{{ common_tld }}:443"
@@ -198,9 +198,17 @@
               timeout: 600000
 
             home-assistant-mcp:
+              title: Home Assistant
+              description: Check device states and control your home using the shared Home Assistant account
               type: streamable-http
-              url: http://home-assistant-mcp:8086/mcp
-              requiresOAuth: false
+              url: "{{ oidc_auth['home-assistant-mcp'].mcp_resource }}"
+              requiresOAuth: true
+              oauth:
+                client_id: ef3ff827-d900-4cbe-a3d2-dc7898291760
+                authorization_url: "https://home-assistant-mcp.{{ common_tld }}/authorize"
+                token_url: "https://home-assistant-mcp.{{ common_tld }}/token"
+                token_endpoint_auth_methods_supported: ["none"]
+                scope: "openid offline_access"
               timeout: 600000
 
             nextcloud-mcp:

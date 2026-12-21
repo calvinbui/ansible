@@ -17,14 +17,19 @@
   tasks:
     - name: Create config folder
       ansible.builtin.file:
-        path: "{{ item }}"
+        path: "{{ config_directory }}"
         state: directory
         owner: "{{ common_user_id }}"
         group: "{{ common_root_group }}"
         mode: "0771"
-      loop:
-        - "{{ config_directory }}"
-        - "{{ config_directory }}/data"
+
+    - name: Create data folder
+      ansible.builtin.file:
+        path: "{{ config_directory }}/data"
+        state: directory
+        owner: "999"
+        group: "999"
+        mode: "0700"
 
     - name: Clone MCP skills
       ansible.builtin.git:
@@ -96,7 +101,7 @@
       vars:
         container_name: "{{ application }}"
         image: ghcr.io/homeassistant-ai/ha-mcp:9.5.0
-        command: ha-mcp-web
+        command: ha-mcp-oidc
         env:
           HOMEASSISTANT_URL: "http://home-assistant:8123"
           HOMEASSISTANT_TOKEN: *home_assistant_token
@@ -104,7 +109,22 @@
           HA_MCP_CONFIG_DIR: /data
           HAMCP_BACKUP_DIR: /data/backups
 
-          MCP_HEALTHZ: "true"
+          # Authelia gates access to the shared Home Assistant account.
+          MCP_BASE_URL: "https://{{ application }}.{{ common_tld }}"
+          OIDC_CONFIG_URL: "{{ oidc_discovery_url }}"
+          OIDC_CLIENT_ID: "{{ application }}"
+          OIDC_CLIENT_SECRET: "{{ oidc_auth[application].secret }}"
+          OIDC_VERIFY_ID_TOKEN: "true"
+          OIDC_ALLOWED_CLIENT_REDIRECT_URIS: >-
+            {{
+              [
+                'http://127.0.0.1:19876/callback',
+                'https://librechat.' ~ common_tld ~ '/api/mcp/' ~ application ~ '/oauth/callback',
+              ] | ansible.builtin.join(',')
+            }}
+          # Restore this directory with the OIDC secret. It holds the OpenCode and
+          # LibreChat public clients registered via POST /register on loopback.
+          FASTMCP_HOME: /data/fastmcp
 
           ENABLE_TOOL_SEARCH: "true"
           ENABLE_SKILLS: "true"
@@ -116,7 +136,12 @@
         volumes:
           - "{{ config_directory }}/data:/data"
           - "{{ config_directory }}/skills/skills:/app/src/ha_mcp/resources/skills-vendor/skills"
+        traefik:
+          - port: 8086
+            rule: >-
+              Host(`{{ application }}.{{ common_tld }}`) &&
+              (Path(`/mcp`) || Path(`/.well-known/oauth-protected-resource/mcp`) ||
+              Path(`/.well-known/oauth-authorization-server`) || Path(`/authorize`) ||
+              Path(`/auth/callback`) || Path(`/token`) || Path(`/revoke`))
         blackbox:
-          protocol: http
-          host: "{{ application }}.{{ common_local_tld }}:8086"
-          path: /healthz
+          path: /.well-known/oauth-protected-resource/mcp

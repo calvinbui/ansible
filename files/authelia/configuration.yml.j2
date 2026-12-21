@@ -146,12 +146,16 @@ identity_providers:
           - openid
         {%- if v.mcp_resource is defined %}
           - offline_access
+        {%- if v.mcp_scope is defined %}
           - {{ v.mcp_scope }}
+        {%- endif %}
         audience:
           - "{{ v.mcp_resource }}"
         requested_audience_mode: implicit
+        {%- if 'secret' not in v %}
         access_token_signed_response_alg: RS256
         token_endpoint_auth_method: none
+        {%- endif %}
         grant_types: [authorization_code, refresh_token]
         response_types: [code]
         {%- else %}
