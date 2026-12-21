@@ -136,16 +136,13 @@
 
     - name: Install Addons
       block:
-        - name: Create addons folder
+        - name: Create govee2mqtt folder
           ansible.builtin.file:
-            path: "{{ home_assistant_addons_dir }}/{{ item }}"
+            path: "{{ home_assistant_addons_dir }}/govee2mqtt"
             state: directory
             owner: "{{ common_root_id }}"
             group: "{{ common_root_group }}"
             mode: "0771"
-          loop:
-            - govee2mqtt
-            - wyoming-piper
 
         - name: Create python_scripts folder
           tags:
@@ -212,19 +209,6 @@
               protocol: http
               host: "{{ container_name }}.{{ common_local_tld }}:8056"
               path: /api/devices
-
-        - name: Create wyoming-piper container
-          ansible.builtin.include_role:
-            name: podman_container
-          vars:
-            container_name: wyoming-piper
-            image: docker.io/rhasspy/wyoming-piper:2.5.7
-            command: --voice=en_US-ryan-high
-            volumes:
-              - "{{ home_assistant_addons_dir }}/wyoming-piper:/data"
-            blackbox:
-              probe: tcp
-              host: "{{ container_name }}.{{ common_local_tld }}:10200"
 
     - name: Configure Automations
       tags:
