@@ -9,7 +9,13 @@ groups:
         for: 10m
         annotations:
           summary: Host high CPU load
-          description: "CPU load is > 80%"
+          description: |-
+            CPU usage has exceeded 80% for 10 minutes. Current usage: {{ $value | humanizePercentage }}.
+            {{- with printf `topk(5, rate(podman_container_cpu_seconds_total{instance=%q}[5m]))` $labels.instance | query }}
+
+            Top containers by CPU usage (5-minute average):{{ range . }}
+            - {{ .Labels.name }}: {{ printf "%.2f" .Value }} cores{{ end }}
+            {{- end }}
       -
         alert: CPUSteal
         expr: avg by(instance) (rate(node_cpu_seconds_total{mode="steal"}[5m])) * 100 > 10

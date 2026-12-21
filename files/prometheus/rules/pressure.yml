@@ -9,7 +9,13 @@ groups:
         for: 15m
         annotations:
           summary: CPU Pressure High
-          description: "Processes waiting for CPU {{ $value | humanizePercentage }} of the time"
+          description: |-
+            Processes were waiting for CPU {{ $value | humanizePercentage }} of the time.
+            {{- with printf `topk(5, rate(podman_container_cpu_seconds_total{instance=%q}[5m]))` $labels.instance | query }}
+
+            Top containers by CPU usage (5-minute average):{{ range . }}
+            - {{ .Labels.name }}: {{ printf "%.2f" .Value }} cores{{ end }}
+            {{- end }}
       -
         alert: IOPressureWaitingHigh
         expr: rate(node_pressure_io_waiting_seconds_total[5m]) > 0.3

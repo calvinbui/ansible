@@ -32,20 +32,6 @@ groups:
           summary: "Container has crashed"
           description: "Container {{ $labels.name }} ({{ $labels.image }}) has exited with a non-zero exit code: {{ $value }}."
 
-      - alert: PodmanContainerHighCPU
-        # Plex is excluded between 14:00-20:00 UTC to avoid alerting during scheduled maintenance tasks.
-        # llama-cpp is excluded entirely: it saturates CPU by design while running model inference.
-        expr: >
-          rate(podman_container_cpu_seconds_total{name!="llama-cpp"}[5m]) > 1.5
-          unless (
-            rate(podman_container_cpu_seconds_total{name="plex"}[5m]) > 1.5
-            and on() (hour() >= 14 and hour() < 20)
-          )
-        for: 10m
-        annotations:
-          summary: "Container has high CPU usage"
-          description: "Container {{ $labels.name }} ({{ $labels.image }}) has been using more than 1.5 CPU cores for 10 minutes.\nCurrent value: {{ $value | humanize }} cores."
-
       - alert: PodmanContainerHighMemory
         expr: (podman_container_mem_usage_bytes / podman_container_mem_limit_bytes * 100) > 90 and podman_container_mem_limit_bytes > 0
         for: 10m
