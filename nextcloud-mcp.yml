@@ -26,6 +26,16 @@
       changed_when: "'already enabled' not in _command_result.stdout"
       when: not ansible_check_mode
 
+    # The provider defaults both lifetimes to 15 minutes, leaving idle clients unable to refresh.
+    - name: Allow Nextcloud OIDC refresh tokens to last seven days
+      containers.podman.podman_container_exec:
+        name: nextcloud
+        user: www-data
+        command: php occ config:app:set oidc refresh_expire_time --type=string --value=604800
+      register: _command_result
+      changed_when: "'is now set to' in _command_result.stdout"
+      when: not ansible_check_mode
+
     - name: List Nextcloud OIDC clients
       containers.podman.podman_container_exec:
         name: nextcloud
