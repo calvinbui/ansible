@@ -187,7 +187,7 @@ identity_providers:
           - code
         {%- endif %}
 
-        {%- if k in ["garmin-mcp", "grafana-mcp"] %}
+        {%- if k in ["actual-mcp-server", "garmin-mcp", "grafana-mcp"] %}
         claims_policy: mcp_username
         {%- elif k in ["karakeep", "lubelogger", "nextcloud", "otf", "rustfs"] %}
         claims_policy: {{ k }}_claims_policy

@@ -136,7 +136,7 @@
 
           mcpSettings:
             allowedAddresses:
-              - "actual-mcp-server:3600"
+              - "actual-mcp-server.{{ common_tld }}:443"
               - "garmin-mcp.{{ common_tld }}:443"
               - "grafana-mcp.{{ common_tld }}:443"
               - "home-assistant-mcp:8086"
@@ -155,11 +155,17 @@
               initTimeout: 120000
 
             actual-mcp-server:
+              title: Actual Budget
+              description: Manage transactions and accounts in budgets you can access
               type: streamable-http
-              url: http://actual-mcp-server:3600/http
-              headers:
-                Authorization: "Bearer ${MCP_BEARER_TOKEN_ACTUAL_MCP_SERVER}"
-              requiresOAuth: false
+              url: "{{ oidc_auth['actual-mcp-server'].mcp_resource }}"
+              requiresOAuth: true
+              oauth:
+                client_id: actual-mcp-server
+                authorization_url: "{{ oidc_auth_url }}"
+                token_url: "{{ oidc_token_url }}"
+                token_endpoint_auth_methods_supported: ["none"]
+                scope: "openid offline_access {{ oidc_auth['actual-mcp-server'].mcp_scope }}"
               serverInstructions: true
               timeout: 600000
 
@@ -328,8 +334,6 @@
           ANTHROPIC_API_KEY: "{{ ai_api_key }}"
           ANTHROPIC_REVERSE_PROXY: "{{ ai_base_url }}"
           ANTHROPIC_MODELS: "{{ ai_models.values() | ansible.builtin.map(attribute='name') | ansible.builtin.join(',') }}"
-
-          MCP_BEARER_TOKEN_ACTUAL_MCP_SERVER: "{{ mcp_tokens.actual_mcp_server }}"
 
           SEARCH: "true"
           MEILI_NO_ANALYTICS: "true"

@@ -28,7 +28,7 @@
         env:
           PUID: "{{ common_user_id | ansible.builtin.string }}"
           PGID: "{{ common_group_id | ansible.builtin.string }}"
-          ACTUAL_SERVER_URL: http://actualbudget:5006
+          ACTUAL_SERVER_URL: "https://actualbudget.{{ common_tld }}"
           ACTUAL_PASSWORD: !vault |
             $ANSIBLE_VAULT;1.1;AES256
             62663863376334383436373932643638623635666334383734346232393439313964346532363738
@@ -38,14 +38,28 @@
             35316265363336633364626538613836393663383535393963363565346436376633343438646363
             3837663839643232636632396363643830303334303035313461
           ACTUAL_BUDGET_SYNC_ID: e1a01ef9-b16a-4f2f-aeec-7525afb71e9d
-          ALLOW_INSECURE_UPSTREAM: "true"
 
           MCP_TRANSPORT_MODE: --http
-          MCP_SSE_AUTHORIZATION: "{{ mcp_tokens.actual_mcp_server }}"
+          MCP_HTTP_PATH: /mcp
+          MCP_ALLOWED_HOSTS: "{{ application }}.{{ common_tld }}"
+
+          AUTH_PROVIDER: oidc
+          OIDC_ISSUER: "{{ oidc_base_url }}"
+          OIDC_RESOURCE: "{{ oidc_auth[application].mcp_resource }}"
+          # Actual checks only "scope", while Authelia emits "scp". Only the actual
+          # scope supplies this client's preferred_username, required by the ACL below.
+          OIDC_SCOPES_SUPPORTED: "{{ oidc_auth[application].mcp_scope }}"
+
+          AUTH_BUDGET_ACL_SOURCE: actual
+          AUTH_BUDGET_ACL_CLAIM: preferred_username
         volumes:
           - "{{ config_directory }}/data:/app/data"
           - "{{ config_directory }}/logs:/app/logs"
+        traefik:
+          - port: 3600
+            rule: >-
+              Host(`{{ application }}.{{ common_tld }}`) &&
+              (Path(`/mcp`) || Path(`/.well-known/oauth-protected-resource/mcp`) ||
+              Path(`/.well-known/oauth-protected-resource`))
         blackbox:
-          protocol: http
-          host: "{{ application }}.{{ common_local_tld }}:3600"
-          path: /health
+          path: /.well-known/oauth-protected-resource/mcp

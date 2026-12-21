@@ -17,6 +17,14 @@ oidc_policy_subjects:
 
 # run `$ podman exec authelia authelia crypto hash generate pbkdf2 --variant sha512 --random --random.length 72 --random.charset rfc3986 | grep 'Random'`
 oidc_auth:
+  actual-mcp-server:
+    authorization_policy: family
+    mcp_resource: "https://actual-mcp-server.{{ common_tld }}/mcp"
+    mcp_scope: actual
+    redirect_uris:
+      - "https://librechat.{{ common_tld }}/api/mcp/actual-mcp-server/oauth/callback"
+      - "http://127.0.0.1:19876/callback"  # OpenCode
+
   actualbudget:
     redirect_uris:
       - https://actualbudget.{{ common_tld }}/openid/callback
