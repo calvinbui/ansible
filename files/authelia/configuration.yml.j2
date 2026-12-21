@@ -116,6 +116,12 @@ identity_providers:
       rustfs:
         claims: ['rustfs_policy']
 
+    # Per-client lifespans must be positive; zero falls back to the 90-minute default.
+    lifespans:
+      custom:
+        mcp:
+          refresh_token: "100y"
+
     authorization_policies:
       {%- for name, subjects in oidc_policy_subjects.items() %}
       {{ name }}:
@@ -149,6 +155,7 @@ identity_providers:
         {%- if v.mcp_scope is defined %}
           - {{ v.mcp_scope }}
         {%- endif %}
+        lifespan: mcp
         audience:
           - "{{ v.mcp_resource }}"
         requested_audience_mode: implicit
