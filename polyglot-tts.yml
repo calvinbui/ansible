@@ -1,0 +1,41 @@
+---
+
+- hosts: homeserver
+
+  vars:
+    application: polyglot-tts
+
+    container_network: "{{ networks.iot }}"
+
+  tasks:
+    - name: Create config folder
+      ansible.builtin.file:
+        path: "{{ config_directory }}/cache"
+        state: directory
+        owner: "10001"
+        group: "999"
+        mode: "0771"
+
+    - name: Create container
+      ansible.builtin.include_role:
+        name: podman_container
+      vars:
+        image: ghcr.io/nosdave/polyglot-tts:0.9.1
+        env:
+          POCKET_TTS_LANGUAGES: english_2026-10
+          POCKET_TTS_VOICE: jane
+          POCKET_TTS_UI_SETUP_MINUTES: "0"
+        volumes:
+          - "{{ config_directory }}/cache:/app/.cache"
+        traefik:
+          - port: 10201
+            auth: page
+        homepage:
+          name: Polyglot TTS
+          group: Home Automation
+          icon: mdi-microphone
+          href: "https://{{ application }}.{{ common_tld }}/ui"
+          weight: 500
+          description: "Pocket TTS voice player"
+        blackbox:
+          path: /health
