@@ -24,7 +24,7 @@
           NUT_EXPORTER_SERVER: "{{ nut_host }}"
           NUT_EXPORTER_USERNAME: "{{ nut_user['slave'].name }}"
           NUT_EXPORTER_PASSWORD: "{{ nut_user['slave'].password }}"
-          NUT_EXPORTER_VARIABLES: "battery.runtime,battery.charge,ups.load,ups.status"
+          NUT_EXPORTER_VARIABLES: "battery.runtime,battery.charge,battery.voltage,battery.voltage.nominal,input.voltage,input.voltage.nominal,ups.load,ups.status"
         metrics:
           - port: 9199
             path: /ups_metrics
