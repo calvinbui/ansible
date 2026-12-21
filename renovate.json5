@@ -698,6 +698,16 @@
       extractVersionTemplate: "^\\d+\\.\\d+\\.\\d+-pg(?<version>\\d+)$",
     },
 
+    /* basalt */
+    {
+      customType: "regex",
+      managerFilePatterns: ['/^basalt\\.ya?ml$/'],
+      matchStrings: ['basalt_version: (?<currentValue>v\\d+\\.\\d+\\.\\d+)(?:\\s|$)'],
+      depNameTemplate: "jesdga95/basalt",
+      datasourceTemplate: "github-tags",
+      versioningTemplate: "semver",
+    },
+
     /* ansible.builtin.git */
     {
       customType: "regex",
