@@ -8,6 +8,59 @@
     container_network: "{{ networks.pub }}"
 
   tasks:
+    - name: Create config folder
+      ansible.builtin.file:
+        path: "{{ config_directory }}/data"
+        state: directory
+        owner: "1000"
+        group: "{{ common_root_group }}"
+        mode: "0700"
+
+    # app:enable also installs missing apps. Guard writes because podman_container_exec runs in check mode.
+    - name: Enable Nextcloud OIDC provider
+      containers.podman.podman_container_exec:
+        name: nextcloud
+        user: www-data
+        command: php occ app:enable oidc
+      register: _command_result
+      changed_when: "'already enabled' not in _command_result.stdout"
+      when: not ansible_check_mode
+
+    - name: List Nextcloud OIDC clients
+      containers.podman.podman_container_exec:
+        name: nextcloud
+        user: www-data
+        command: php occ oidc:list
+      register: _oidc_clients
+      changed_when: false
+      failed_when: _oidc_clients.rc != 0 and not ansible_check_mode
+      no_log: true
+
+    - name: Find existing MCP client
+      ansible.builtin.set_fact:
+        _existing_client: >-
+          {{ _oidc_clients.stdout | ansible.builtin.from_json | selectattr('name', 'equalto', application) | first | default({}) }}
+      when: _oidc_clients.rc == 0
+      no_log: true
+
+    - name: Register MCP server with Nextcloud
+      containers.podman.podman_container_exec:
+        name: nextcloud
+        user: www-data
+        command: >-
+          php occ oidc:create {{ application }} https://{{ application }}.{{ common_tld }}/oauth/callback
+          --resource_url=https://{{ application }}.{{ common_tld }}/mcp
+          --allowed_scopes='openid profile email offline_access files.read files.write sharing.write
+          calendar.read calendar.write todo.read todo.write contacts.read contacts.write activity.read'
+      when: not ansible_check_mode and not _existing_client
+      register: _oidc_registration
+      no_log: true
+
+    - name: Set Nextcloud OIDC client
+      ansible.builtin.set_fact:
+        _oidc_client: "{{ (_oidc_registration.stdout | ansible.builtin.from_json) if _oidc_registration.changed else _existing_client | default({}) }}"
+      no_log: true
+
     - name: Create MCP server
       ansible.builtin.include_role:
         name: podman_container
@@ -21,12 +74,41 @@
           - --enable-app=contacts
           - --enable-app=activity
         env:
-          NEXTCLOUD_HOST: http://nextcloud
-          NEXTCLOUD_PUBLIC_URL: "https://nextcloud.{{ common_tld }}"
+          NEXTCLOUD_HOST: "https://nextcloud.{{ common_tld }}"
+          NEXTCLOUD_MCP_SERVER_URL: "https://{{ application }}.{{ common_tld }}"
+          MCP_DEPLOYMENT_MODE: login_flow
+          NEXTCLOUD_OIDC_CLIENT_ID: "{{ _oidc_client.client_id }}"
+          NEXTCLOUD_OIDC_CLIENT_SECRET: "{{ _oidc_client.client_secret }}"
+          NEXTCLOUD_OIDC_SCOPES: "{{ _oidc_client.allowed_scopes }}"
+          ALLOWED_MCP_CLIENTS: >-
+            {{
+              {
+                'opencode': 'http://127.0.0.1:19876/callback',
+                'librechat': 'https://librechat.' ~ common_tld ~ '/api/mcp/' ~ application ~ '/oauth/callback',
+              }.items()
+              | ansible.builtin.map('join', '|')
+              | ansible.builtin.join(',')
+            }}
+          MCP_DNS_REBINDING_PROTECTION: "true"
+          MCP_ALLOWED_HOSTS: "{{ application }}.{{ common_tld }}"
 
-          # Each client authenticates with its own Nextcloud app password
-          MCP_DEPLOYMENT_MODE: multi_user_basic
+          TOKEN_STORAGE_DB: /app/data/tokens.db
+          TOKEN_ENCRYPTION_KEY: !vault |
+            $ANSIBLE_VAULT;1.1;AES256
+            35313937333563633362396137636434383036363532316437646136363162353963326339653932
+            3064376536623237336336616266396362313864616362640a363561333737393737616639373435
+            65616634636330613133313536636664383665323937653663336232613565346333653830643539
+            3766373139656466620a356233666263396663623464373434313031653061363436306165636162
+            38336330306432666162336162353664376538383164356264306535353933333531663366336638
+            6239343437383265316431393932623937363337306538613030
+        volumes:
+          - "{{ config_directory }}/data:/app/data"
+        traefik:
+          - port: 8000
+            rule: >-
+              Host(`{{ application }}.{{ common_tld }}`) &&
+              (Path(`/mcp`) || Path(`/.well-known/oauth-protected-resource/mcp`) ||
+              Path(`/.well-known/oauth-protected-resource`) || Path(`/.well-known/oauth-authorization-server`) ||
+              Path(`/oauth/authorize`) || Path(`/oauth/callback`) || Path(`/oauth/token`))
         blackbox:
-          protocol: http
-          host: "{{ application }}.{{ common_local_tld }}:8000"
-          path: /health/ready
+          path: /.well-known/oauth-protected-resource/mcp

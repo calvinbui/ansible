@@ -140,7 +140,7 @@
               - "garmin-mcp.{{ common_tld }}:443"
               - "grafana-mcp.{{ common_tld }}:443"
               - "home-assistant-mcp:8086"
-              - "nextcloud-mcp:8000"
+              - "nextcloud-mcp.{{ common_tld }}:443"
               - "obsidian-mcp.{{ common_tld }}:443"
               - "{{ oidc_provider }}.{{ common_tld }}:443"
 
@@ -198,18 +198,17 @@
               timeout: 600000
 
             nextcloud-mcp:
+              title: Nextcloud
+              description: Access your Nextcloud files, shares, calendar, contacts and activity
               type: streamable-http
-              url: http://nextcloud-mcp:8000/mcp
-              headers:
-                Authorization: "Basic {% raw %}{{NEXTCLOUD_CREDENTIALS}}{% endraw %}"
-              customUserVars:
-                NEXTCLOUD_CREDENTIALS:
-                  title: Nextcloud credentials
-                  description: >-
-                    Create an app password under
-                    <a href='https://nextcloud.{{ common_tld }}/settings/user/security' target='_blank'>Nextcloud security settings</a>,
-                    then enter the base64 encoding of <code>username:app-password</code>.
-              requiresOAuth: false
+              url: "https://nextcloud-mcp.{{ common_tld }}/mcp"
+              requiresOAuth: true
+              oauth:
+                client_id: librechat
+                authorization_url: "https://nextcloud-mcp.{{ common_tld }}/oauth/authorize"
+                token_url: "https://nextcloud-mcp.{{ common_tld }}/oauth/token"
+                token_endpoint_auth_methods_supported: ["none"]
+                scope: "openid offline_access"
               timeout: 600000
 
             obsidian-mcp:
