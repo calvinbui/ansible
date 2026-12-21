@@ -137,7 +137,7 @@
           mcpSettings:
             allowedAddresses:
               - "actual-mcp-server:3600"
-              - "garmin-mcp:8000"
+              - "garmin-mcp.{{ common_tld }}:443"
               - "grafana-mcp.{{ common_tld }}:443"
               - "home-assistant-mcp:8086"
               - "nextcloud-mcp:8000"
@@ -164,9 +164,17 @@
               timeout: 600000
 
             garmin-mcp:
+              title: Garmin
+              description: Access Tammy's Garmin Connect activities, health data and workouts
               type: streamable-http
-              url: http://garmin-mcp:8000/mcp
-              requiresOAuth: false
+              url: "{{ oidc_auth['garmin-mcp'].mcp_resource }}"
+              requiresOAuth: true
+              oauth:
+                client_id: garmin-mcp
+                authorization_url: "{{ oidc_auth_url }}"
+                token_url: "{{ oidc_token_url }}"
+                token_endpoint_auth_methods_supported: ["none"]
+                scope: "openid offline_access {{ oidc_auth['garmin-mcp'].mcp_scope }}"
               timeout: 600000
 
             grafana-mcp:

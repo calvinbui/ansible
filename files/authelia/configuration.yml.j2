@@ -93,7 +93,7 @@ identity_providers:
 
     # https://www.authelia.com/integration/openid-connect/openid-connect-1.0-claims/#restore-functionality-prior-to-claims-parameter
     claims_policies:
-      grafana-mcp_claims_policy:
+      mcp_username:
         access_token: ['preferred_username']
       karakeep_claims_policy:
         id_token: ['email']
@@ -187,7 +187,9 @@ identity_providers:
           - code
         {%- endif %}
 
-        {%- if k in ["grafana-mcp", "karakeep", "lubelogger", "nextcloud", "otf", "rustfs"] %}
+        {%- if k in ["garmin-mcp", "grafana-mcp"] %}
+        claims_policy: mcp_username
+        {%- elif k in ["karakeep", "lubelogger", "nextcloud", "otf", "rustfs"] %}
         claims_policy: {{ k }}_claims_policy
         {%- endif %}
       {%- endfor %}

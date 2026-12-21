@@ -116,6 +116,14 @@ oidc_auth:
       38646134386533386364613964323466623732323632363465646434316461383836346232373164
       61386635636236326130
 
+  garmin-mcp:
+    authorization_policy: tammy_only
+    mcp_resource: "https://garmin-mcp.{{ common_tld }}/mcp"
+    mcp_scope: garmin
+    redirect_uris:
+      - "https://librechat.{{ common_tld }}/api/mcp/garmin-mcp/oauth/callback"
+      - "http://127.0.0.1:19876/callback"  # OpenCode
+
   grafana:
     redirect_uris:
       - "https://grafana.{{ common_tld }}/login/generic_oauth"

@@ -20,6 +20,8 @@
       ansible.builtin.git:
         repo: "https://github.com/Taxuspt/garmin_mcp.git"
         dest: "{{ config_directory }}/repo"
+        # Includes HTTP bearer authentication for the private backend.
+        version: 8358db9d56a519317652468096f88cf0877d0988
         update: true
       register: _garmin_mcp_repo_updated
 
@@ -61,14 +63,10 @@
             63613134383533333037623235326366613765386632646536386562653730613765
 
           GARMIN_MCP_TRANSPORT: streamable-http
+          GARMIN_MCP_HOST: "0.0.0.0"
+          GARMIN_MCP_HTTP_TOKEN: "{{ mcp_tokens.garmin_mcp_backend }}"
 
-          # remove tools to stay under OpenAI's 128-tool limit
-          # tuned for a Forerunner 570.
-          #
-          # Drops:
-          # - nutrition/food logging
-          # - badge & challenge admin
-          # - power-meter activity-file analysis (cycling/Di2).
+          # Keep the existing 112 Forerunner 570 tools under OpenAI's 128-tool limit.
           GARMIN_DISABLED_TOOLS: |-
             {{
               [
@@ -84,6 +82,9 @@
                 "log_food",
                 "delete_food_log",
                 "upsert_and_log",
+                "get_nutrition_summary_between_dates",
+                "search_foods",
+                "set_nutrition_daily_settings",
 
                 "get_earned_badges",
                 "get_adhoc_challenges",
@@ -96,6 +97,30 @@
                 "get_power_duration_curve",
                 "download_activity_file",
                 "set_fit_download_dir",
+                "download_course_gpx",
+                "get_activity_fit_messages",
+
+                "create_run_interval_workout",
+                "create_swim_workout",
+                "delete_activity",
+                "push_workout_to_device",
+                "reschedule_workout",
+                "set_activity_exercise_sets",
+                "set_heart_rate_zones",
+                "validate_workout_structure",
+
+                "get_acclimation",
+                "get_calendar_events",
+                "get_course_details",
+                "get_energy_balance",
+                "get_garmin_coach_workouts",
+                "get_heart_rate_zones",
+                "get_recovery_time_remaining",
+                "get_running_tolerance",
+                "get_running_tolerance_trend",
+                "get_sleep_summary_range",
+                "get_stats_range",
+                "get_training_load_balance",
               ] | join(',')
             }}
         volumes:

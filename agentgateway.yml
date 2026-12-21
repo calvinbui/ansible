@@ -65,6 +65,39 @@
                       backends:
                         - host: cli-proxy-api:8317
 
+            # Keep Garmin's OAuth audience and tools separate from Grafana's.
+            - port: 8001
+              listeners:
+                - routes:
+                    - name: garmin-mcp
+                      policies:
+                        mcpAuthentication:
+                          issuer: "{{ oidc_base_url }}"
+                          audiences: ["{{ oidc_auth['garmin-mcp'].mcp_resource }}"]
+                          jwks:
+                            url: "{{ oidc_base_url }}/jwks.json"
+                          jwtValidationOptions:
+                            requiredClaims: [exp, sub]
+                          resourceMetadata:
+                            resource: "{{ oidc_auth['garmin-mcp'].mcp_resource }}"
+                            authorizationServers: ["{{ oidc_base_url }}"]
+                            scopesSupported: ["{{ oidc_auth['garmin-mcp'].mcp_scope }}"]
+                            bearerMethodsSupported: [header]
+                        authorization:
+                          rules:
+                            - require: >-
+                                jwt.client_id == "garmin-mcp" && jwt.preferred_username == "tammy" &&
+                                "{{ oidc_auth['garmin-mcp'].mcp_scope }}" in (has(jwt.scp) ? jwt.scp : jwt.scope.split(" "))
+                      backends:
+                        - mcp:
+                            targets:
+                              - name: garmin
+                                mcp:
+                                  host: "http://garmin-mcp.{{ common_local_tld }}:8000/mcp"
+                                policies:
+                                  backendAuth:
+                                    key: "$GARMIN_MCP_HTTP_TOKEN"
+
           llm:
             policies:
               apiKey:
@@ -177,6 +210,7 @@
           CLI_PROXY_API_KEY: "{{ cli_proxy_api_key }}"
           LLAMA_CPP_API_KEY: "{{ llama_cpp_api_key }}"
           STRATA_API_KEY: "{{ strata_api_key }}"
+          GARMIN_MCP_HTTP_TOKEN: "{{ mcp_tokens.garmin_mcp_backend }}"
 
           OIDC_CLIENT_SECRET: "{{ oidc_auth.agentgateway.secret }}"
           OIDC_COOKIE_SECRET: !vault |
@@ -194,6 +228,9 @@
           - "{{ config_directory }}/data:/data"
         traefik:
           - port: 4000
+          - name: garmin-mcp
+            port: 8001
+            rule: Host(`garmin-mcp.{{ common_tld }}`) && (Path(`/mcp`) || Path(`/.well-known/oauth-protected-resource/mcp`))
           - name: grafana-mcp
             port: 8000
             rule: Host(`grafana-mcp.{{ common_tld }}`) && (Path(`/mcp`) || Path(`/.well-known/oauth-protected-resource/mcp`))
