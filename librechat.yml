@@ -140,7 +140,8 @@
               - "garmin-mcp:8000"
               - "home-assistant-mcp:8086"
               - "nextcloud-mcp:8000"
-              - "obsidian-mcp:8000"
+              - "obsidian-mcp.{{ common_tld }}:443"
+              - "{{ oidc_provider }}.{{ common_tld }}:443"
 
           mcpServers:
             web-fetch:
@@ -192,10 +193,14 @@
               title: Obsidian
               description: Read and search Calvin's Obsidian notes
               type: streamable-http
-              url: http://obsidian-mcp:8000/mcp
-              headers:
-                Authorization: "Bearer ${MCP_BEARER_TOKEN_OBSIDIAN_MCP}"
-              requiresOAuth: false
+              url: "{{ oidc_auth['obsidian-mcp'].mcp_resource }}"
+              requiresOAuth: true
+              oauth:
+                client_id: obsidian-mcp
+                authorization_url: "{{ oidc_auth_url }}"
+                token_url: "{{ oidc_token_url }}"
+                token_endpoint_auth_methods_supported: ["none"]
+                scope: "openid offline_access {{ oidc_auth['obsidian-mcp'].mcp_scope }}"
               timeout: 600000
 
           registration:
@@ -303,7 +308,6 @@
           ANTHROPIC_MODELS: "{{ ai_models.values() | ansible.builtin.map(attribute='name') | ansible.builtin.join(',') }}"
 
           MCP_BEARER_TOKEN_ACTUAL_MCP_SERVER: "{{ mcp_tokens.actual_mcp_server }}"
-          MCP_BEARER_TOKEN_OBSIDIAN_MCP: "{{ mcp_tokens.obsidian_mcp }}"
 
           SEARCH: "true"
           MEILI_NO_ANALYTICS: "true"

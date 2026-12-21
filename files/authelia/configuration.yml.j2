@@ -107,6 +107,8 @@ identity_providers:
           rustfs_policy: {}
 
     scopes:
+      obsidian:
+        claims: ['preferred_username']
       rustfs:
         claims: ['rustfs_policy']
 
@@ -131,13 +133,24 @@ identity_providers:
         public: true
         {%- endif %}
         authorization_policy: {{ v.authorization_policy | ansible.builtin.default('one_factor') }}
-        consent_mode: implicit
+        consent_mode: {{ 'explicit' if v.mcp_resource is defined else 'implicit' }}
         redirect_uris:
           {%- for r in v.redirect_uris %}
           - {{ r }}
           {%- endfor %}
         scopes:
           - openid
+        {%- if v.mcp_resource is defined %}
+          - offline_access
+          - {{ v.mcp_scope }}
+        audience:
+          - "{{ v.mcp_resource }}"
+        requested_audience_mode: implicit
+        access_token_signed_response_alg: RS256
+        token_endpoint_auth_method: none
+        grant_types: [authorization_code, refresh_token]
+        response_types: [code]
+        {%- else %}
           - profile
           - email
         {%- if k in ["mealie", "nextcloud"] %}
@@ -147,8 +160,9 @@ identity_providers:
         {%- elif k == "rustfs" %}
           - rustfs
         {%- endif %}
+        {%- endif %}
 
-        {%- if k in ["agentgateway", "happier", "lubelogger", "mealie", "nextcloud", "paperless-ai", "recyclarr", "rustfs"] %}
+        {%- if v.mcp_resource is defined or k in ["agentgateway", "happier", "lubelogger", "mealie", "nextcloud", "paperless-ai", "recyclarr", "rustfs"] %}
         require_pkce: true
         pkce_challenge_method: 'S256'
         {%- endif %}

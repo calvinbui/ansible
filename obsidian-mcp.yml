@@ -10,38 +10,70 @@
 
     container_network: "{{ networks.pub }}"
 
+  handlers:
+    - name: Restart
+      containers.podman.podman_container:
+        name: "{{ application }}"
+        force_restart: true
+      no_log: true
+      when: not (_podman_container_started | ansible.builtin.default({})).get(application, false)
+
   tasks:
     - name: Create config folder
       ansible.builtin.file:
-        path: "{{ config_directory }}/npm-cache"
+        path: "{{ config_directory }}/{{ item }}"
         state: directory
         owner: "{{ common_user }}"
         group: "{{ common_group }}"
         mode: "0771"
+      loop:
+        - config
+        - npm-cache
+
+    - name: Configure SuperGateway
+      ansible.builtin.copy:
+        content: "{{ _config | ansible.builtin.to_nice_json }}"
+        dest: "{{ config_directory }}/config/supergateway.json"
+        owner: "{{ common_user }}"
+        group: "{{ common_group }}"
+        mode: "0644"
+      vars:
+        _config:
+          port: 8000
+          baseUrl: "https://{{ application }}.{{ common_tld }}"
+          outputTransport: streamableHttp
+          stateful: true
+          healthEndpoint: [/healthz]
+          jwt:
+            issuer: "{{ oidc_base_url }}"
+            audience: "{{ oidc_auth[application].mcp_resource }}"
+            requiredScopes:
+              - "{{ oidc_auth[application].mcp_scope }}"
+          mcpServers:
+            obsidian:
+              path: /
+              command: npx
+              args:
+                - --yes
+                - "@bitbonsai/mcpvault@0.19.1"
+                - /vault
+                - --read-only
+      notify: Restart
 
     - name: Create MCP server
       ansible.builtin.include_role:
         name: podman_container
       vars:
         image: ghcr.io/supercorp-ai/supergateway:4.5.0
-        command:
-          - --stdio
-          # Read-only until edits from AI are wanted; they sync to every device
-          - npx --yes @bitbonsai/mcpvault@0.19.1 /vault --read-only
-          - --outputTransport
-          - streamableHttp
-          - --stateful
-          - --port
-          - "8000"
-          - --healthEndpoint
-          - /healthz
+        command: ["--config", "/config/supergateway.json"]
         env:
-          SUPERGATEWAY_API_KEY: "{{ mcp_tokens.obsidian_mcp }}"
           npm_config_cache: /npm-cache
         volumes:
+          - "{{ config_directory }}/config:/config:ro"
           - "{{ common_directory }}/obsidian-livesync-bridge/vault:/vault:ro"
           - "{{ config_directory }}/npm-cache:/npm-cache"
+        traefik:
+          - port: 8000
+            rule: Host(`{{ application }}.{{ common_tld }}`) && (Path(`/mcp`) || Path(`/.well-known/oauth-protected-resource/mcp`))
         blackbox:
-          protocol: http
-          host: "{{ application }}.{{ common_local_tld }}:8000"
-          path: /healthz
+          path: /.well-known/oauth-protected-resource/mcp

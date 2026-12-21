@@ -245,6 +245,14 @@ oidc_auth:
       32343936376237663731306530356638323331333365653538323334396235353064376433336639
       31356237373666326435
 
+  obsidian-mcp:
+    authorization_policy: calvin_only
+    mcp_resource: "https://obsidian-mcp.{{ common_tld }}/mcp"
+    mcp_scope: obsidian
+    redirect_uris:
+      - "https://librechat.{{ common_tld }}/api/mcp/obsidian-mcp/oauth/callback"
+      - "http://127.0.0.1:19876/callback"  # OpenCode
+
   opengist:
     redirect_uris:
       - https://opengist.{{ common_tld }}/oauth/openid-connect/callback
