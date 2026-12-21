@@ -110,6 +110,15 @@ identity_providers:
       rustfs:
         claims: ['rustfs_policy']
 
+    authorization_policies:
+      {%- for name, subjects in oidc_policy_subjects.items() %}
+      {{ name }}:
+        default_policy: deny
+        rules:
+          - policy: one_factor
+            subject: {{ subjects | ansible.builtin.to_json }}
+      {%- endfor %}
+
     clients:
       {%- for k, v in oidc_auth.items() %}
       -
@@ -121,7 +130,7 @@ identity_providers:
         {%- else %}
         public: true
         {%- endif %}
-        authorization_policy: one_factor
+        authorization_policy: {{ v.authorization_policy | ansible.builtin.default('one_factor') }}
         consent_mode: implicit
         redirect_uris:
           {%- for r in v.redirect_uris %}
