@@ -113,6 +113,15 @@
   no_log: true
   diff: false
 
+- name: Inspect local image
+  containers.podman.podman_image_info:
+    name: "{{ image }}"
+  register: _image_info
+  failed_when: false
+  no_log: true
+  when: image is defined
+
+# A rebuilt local image keeps its name, so the image ID is compared as well.
 - name: Remove container if non-running or image will change
   vars:
     _is_database: "{{ (container_name | ansible.builtin.default(application)) is match('.*-(' ~ (_db_types.values() | ansible.builtin.join('|')) ~ ')$') }}"
@@ -125,6 +134,7 @@
     - >-
       _container_info.containers[0].State.Status != 'running'
       or (image is defined and _container_info.containers[0].ImageName not in [image, image | ansible.builtin.regex_replace(':[^/:@]+(?=@)', '')])
+      or (_image_info.images | ansible.builtin.default([]) | ansible.builtin.length > 0 and _container_info.containers[0].Image != _image_info.images[0].Id)
   no_log: true
 
 - name: "Create podman container for {{ container_name | ansible.builtin.default(application) }}"
