@@ -130,6 +130,14 @@
                 params:
                   baseUrl: http://llama-cpp:8080/v1
                   apiKey: "$LLAMA_CPP_API_KEY"
+              - name: basalt
+                provider:
+                  custom:
+                    formats:
+                      - type: completions
+                params:
+                  baseUrl: http://basalt:8080/v1
+                  apiKey: "$BASALT_API_KEY"
             models:
           {% for model in ai_models.values() %}
               - name: {{ model.name | ansible.builtin.to_json }}
@@ -139,6 +147,9 @@
               - name: {{ ai_embedding_model.name | ansible.builtin.to_json }}
                 provider:
                   reference: llama-cpp
+              - name: {{ ai_local_model.name | ansible.builtin.to_json }}
+                provider:
+                  reference: basalt
 
           mcp:
             port: 8000
@@ -198,6 +209,7 @@
           AGENTGATEWAY_API_KEY_HASH: "sha256:{{ agentgateway_api_key | ansible.builtin.hash('sha256') }}"
           CLI_PROXY_API_KEY: "{{ cli_proxy_api_key }}"
           LLAMA_CPP_API_KEY: "{{ llama_cpp_api_key }}"
+          BASALT_API_KEY: "{{ basalt_api_key }}"
           GARMIN_MCP_HTTP_TOKEN: "{{ mcp_tokens.garmin_mcp_backend }}"
 
           OIDC_CLIENT_SECRET: "{{ oidc_auth.agentgateway.secret }}"
