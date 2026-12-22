@@ -1,0 +1,123 @@
+---
+
+# Place these build inputs in {{ config_directory }} before the first build:
+#   bionic-rootfs.tar.gz  - Android bionic runtime
+#   device_apk_libs/      - unmodified SDK libraries
+
+- hosts: homeserver
+
+  vars:
+    application: leapfrog-bridge
+
+    container_network: "{{ networks.iot }}"
+
+  tasks:
+    - name: Install qemu-user-static
+      ansible.builtin.apt:
+        name: qemu-user-static
+        state: present
+        update_cache: true
+        cache_valid_time: 86400
+
+    - name: Create config folder
+      ansible.builtin.file:
+        path: "{{ config_directory }}"
+        state: directory
+        owner: "{{ common_user }}"
+        group: "{{ common_group }}"
+        mode: "0771"
+
+    - name: Clone
+      ansible.builtin.git:
+        repo: "https://github.com/calvinbui/leapfrog-baby-care-bridge.git"
+        dest: "{{ config_directory }}/repo"
+        update: true
+        force: true
+
+    - name: Assemble build context
+      ansible.builtin.command:
+        cmd: ./build-context.sh
+        chdir: "{{ config_directory }}/repo/bridge/docker"
+      environment:
+        ROOTFS_TARBALL: "{{ config_directory }}/bionic-rootfs.tar.gz"
+        DEVICE_APK_LIBS: "{{ config_directory }}/device_apk_libs"
+      changed_when: false
+
+    - name: Build image
+      containers.podman.podman_image:
+        name: "{{ application }}"
+        path: "{{ config_directory }}/repo/bridge/docker"
+        platform: linux/arm64
+        state: build
+        force: true
+
+    - name: Create container
+      ansible.builtin.include_role:
+        name: podman_container
+      vars:
+        container_name: "{{ application }}"
+        image: "localhost/{{ application }}:latest"
+        cap_add:
+          - SYS_ADMIN
+          - SYS_CHROOT
+        # The entrypoint bind-mounts /proc, /sys and /dev into the chroot.
+        # SYS_ADMIN permits mount, but the default AppArmor profile on
+        # this host denies it, so disable AppArmor confinement.
+        # Seccomp remains enabled.
+        security_opt:
+          - apparmor=unconfined
+        env:
+          TZ: "{{ common_timezone }}"
+
+          LEAPFROG_LICENSE_KEY: !vault |
+            $ANSIBLE_VAULT;1.1;AES256
+            61373962313337663532386263623130313864373833623636666533353261366261616632643862
+            6535306535376362663761643062653239356461353234620a633534646263666537393861383339
+            39313562653233343134663864303661383435643663643436633832333565646561643663613762
+            6562656631633361300a393265353536663331383637343632633731343063626637326462643666
+            39333561333633373639643836323434633830383530623262643962306361643362353132313932
+            33666135373236366238636536306238396435663238633432666637623036366334323765626261
+            31343531343665613261646365383030353061353130316131396563393863323537626631616633
+            63383832366662373564373862396463663832663639313639656639613564613965316262306261
+            63366537326136303865336239363336316133326166366535353034623039353738336563626336
+            34396434323932323735363662653035393837356362636539616532393264623435326563363536
+            37356265356462653264613863316262653839336239663039613839623637346431343332373635
+            65303562353632393032366133363130393236663139393339653031363865373866373532636366
+            33663935363732666230393731303332666466646232333861313265656365366630336434376635
+            61326339346164666261346466323032653239306439363664666463393030323336623436666466
+            656139623439666663616332303236303764
+
+          LEAPFROG_1_UID: YJ6M3WGJ9XB8BUVS111A
+          LEAPFROG_1_PASSWORD: !vault |
+            $ANSIBLE_VAULT;1.1;AES256
+            65633765663335313433396361656238373164333063376365646432653132323139333537316233
+            3737623738646537353632653831656362643566333966610a333965306466343436313265373261
+            64386330626432656638356639636136643039323332313364636336363433633739383164396639
+            3362353132326365380a363262666530383839616565663537353863346139306235353937326335
+            3631
+          LEAPFROG_1_CONNECT_TOKEN: !vault |
+            $ANSIBLE_VAULT;1.1;AES256
+            32346565393631363964376665623765623630353763306538366562646366333131323531323264
+            6131313331316534643663333062613630623934343565330a366365393566353466343561343236
+            39363065613437636137633965353133636436613462613532333631356638336239306261663632
+            3361303166323931340a653331653061393964653031373834626538313935333333366261643330
+            3837
+
+          LEAPFROG_2_UID: ZGKJP1S6N5MC215G111A
+          LEAPFROG_2_PASSWORD: !vault |
+            $ANSIBLE_VAULT;1.1;AES256
+            61626266313734313330343030306262663863333961313636373231666530646163363164613934
+            6462366231363263366163306237643532626464393830610a643838376539663362363961613138
+            31353031646631363461353834623234613431376431386662333061663134663665653662646166
+            3663333866303134310a383031613732643966353132303736303532303666326564663838333562
+            6163
+          LEAPFROG_2_CONNECT_TOKEN: !vault |
+            $ANSIBLE_VAULT;1.1;AES256
+            32356334336365363932666336663062326634656364626436663938363132366636313361353463
+            6666386361633361303836326363306534636239386435320a323966306261343434633235646339
+            33313761323765643564333439363034383839663137373133393030306330336265366165616134
+            3566633063396364390a396139623762346335663661653262343838353862383436663165386434
+            6463
+        blackbox:
+          probe: tcp
+          host: "{{ application }}.{{ common_local_tld }}:8554"
