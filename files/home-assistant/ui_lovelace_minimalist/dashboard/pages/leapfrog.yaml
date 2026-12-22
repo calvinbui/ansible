@@ -1,0 +1,44 @@
+---
+
+title: LeapFrog
+path: leapfrog
+icon: mdi:baby-face
+
+type: custom:grid-layout
+layout:
+  grid-template-columns: repeat(2, minmax(0, 1fr))
+  grid-column-gap: 16px
+  mediaquery:
+    "(max-width: 800px)":
+      grid-template-columns: 100%
+
+cards:
+  - type: vertical-stack
+    cards:
+      - type: custom:button-card
+        template: card_title
+        name: Kai's Bedroom
+      - url: kai_bedroom
+        <<: &leapfrog_camera
+          type: custom:webrtc-camera
+          server: http://go2rtc:1984/
+          # Both cameras use AAC audio, which WebRTC can't carry directly.
+          mode: mse,hls
+          media: video,audio
+          muted: true
+          background: false
+          ui: true
+          poster: /local/camera-poster.jpg
+          style: >-
+            .screenshot {display: none}
+            .pictureinpicture {display: none}
+            .mode {display: none}
+            video {aspect-ratio: 16 / 9; object-fit: contain}
+
+  - type: vertical-stack
+    cards:
+      - type: custom:button-card
+        template: card_title
+        name: Cot
+      - url: cot
+        <<: *leapfrog_camera
