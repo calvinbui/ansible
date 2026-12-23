@@ -11,13 +11,6 @@ groups:
           summary: OOM Killer Active
           description: "System is killing processes due to out of memory condition ({{ $value | humanize }} kills per second)"
       -
-        alert: MajorPageFaultsHigh
-        expr: rate(node_vmstat_pgmajfault[5m]) > 1000
-        for: 15m
-        annotations:
-          summary: High Major Page Faults
-          description: "System experiencing {{ $value | humanize }} major page faults per second - possible memory pressure or excessive paging"
-      -
         alert: SwapActivityDetected
         expr: rate(node_vmstat_pswpin[5m]) > 2048 or rate(node_vmstat_pswpout[5m]) > 2048
         for: 10m
