@@ -55,7 +55,7 @@
               command: npx
               args:
                 - --yes
-                - "@bitbonsai/mcpvault@0.19.1"
+                - "@bitbonsai/mcpvault@0.20.0"
                 - /vault
                 - --read-only
       notify: Restart
