@@ -35,7 +35,7 @@
     - name: Clone
       ansible.builtin.git:
         repo: "https://github.com/TheSpaghettiDetective/obico-server.git"
-        version: 2026.12.5
+        version: 2026.12.22
         dest: "{{ config_directory }}/repo"
         update: true
       register: _obico_repo_updated
