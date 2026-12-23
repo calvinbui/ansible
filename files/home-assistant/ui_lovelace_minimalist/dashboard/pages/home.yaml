@@ -97,7 +97,7 @@ cards:
         name: ☁️ Weather
       -
         type: custom:hourly-weather
-        entity: weather.forecast_home
+        entity: weather.home_hourly
         icons: true
         offset: '0'
         num_segments: '24'
@@ -109,7 +109,8 @@ cards:
         type: weather-forecast
         show_current: true
         show_forecast: true
-        entity: weather.forecast_home
+        forecast_type: daily
+        entity: weather.home
       -
         type: custom:horizon-card
         moon: false

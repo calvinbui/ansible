@@ -982,7 +982,7 @@
   actions:
     - action: weather.get_forecasts
       target:
-        entity_id: weather.forecast_home
+        entity_id: weather.home_hourly
       data:
         type: hourly
       response_variable: wx
@@ -995,7 +995,7 @@
       state: >
         {% set day = (now() if now().hour < 22 else now() + timedelta(days=1)).date() %}
         {% set ns = namespace(t=[]) %}
-        {% for f in wx['weather.forecast_home'].forecast | default([]) %}
+        {% for f in wx['weather.home_hourly'].forecast | default([]) %}
           {% set dt = as_local(as_datetime(f.datetime)) %}
           {% if dt.date() == day and 17 <= dt.hour <= 22 %}
             {% set ns.t = ns.t + [f.temperature | float(0)] %}
