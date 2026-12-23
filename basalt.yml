@@ -51,12 +51,6 @@
         dest: "{{ config_directory }}/repo"
         version: "{{ basalt_version }}"
 
-    # Podman requires a registry for both CUDA base images.
-    - name: Read upstream Dockerfile
-      ansible.builtin.slurp:
-        src: "{{ config_directory }}/repo/Dockerfile"
-      register: _basalt_dockerfile
-
     - name: Build image
       containers.podman.podman_image:
         name: "{{ application }}"
@@ -64,7 +58,6 @@
         path: "{{ config_directory }}/repo"
         state: build
         build:
-          container_file: "{{ _basalt_dockerfile.content | ansible.builtin.b64decode | ansible.builtin.replace('FROM nvidia/cuda:', 'FROM nvcr.io/nvidia/cuda:') }}"
           extra_args: --build-arg BASALT_MODELS=qwen4exp
 
     - name: Look up model checksums on Hugging Face
