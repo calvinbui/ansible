@@ -7,22 +7,17 @@
 
     container_network: "{{ networks.pub }}"
 
-  handlers:
-    - name: Restart
-      containers.podman.podman_container:
-        name: "{{ application }}-server"
-        force_restart: true
-      no_log: true
-      when: not (_podman_container_started | ansible.builtin.default({})).get(application ~ '-server', false)
-
   tasks:
     - name: Create config folder
       ansible.builtin.file:
-        path: "{{ config_directory }}"
+        path: "{{ item }}"
         state: directory
         owner: "{{ common_user }}"
         group: "{{ common_group }}"
         mode: "0771"
+      loop:
+        - "{{ config_directory }}"
+        - "{{ config_directory }}/cache"
 
     - name: Create valkey container
       ansible.builtin.include_role:
@@ -52,28 +47,15 @@
           6237663938316164370a343734613964356231636462623536323066616138363532373265336439
           63366338393162616361346139303364643263663261346266393435313165343834
 
-    - name: Template config
-      ansible.builtin.template:
-        src: "{{ files_directory }}/immich-config.json.j2"
-        dest: "{{ config_directory }}/immich-config.json"
-        owner: "{{ common_user_id }}"
-        group: "{{ common_group_id }}"
-        mode: "0644"
-      notify: Restart
-      no_log: true
-      diff: false
-
     - name: Create server container
       ansible.builtin.include_role:
         name: podman_container
       vars:
         container_name: "{{ application }}-server"
-        image: ghcr.io/immich-app/immich-server:v3.4.3
+        image: ghcr.io/immich-app/immich-server:v4.0.1
         group_add:
           - 992 # 'render'
         env:
-          IMMICH_CONFIG_FILE: /immich-config.json
-
           DB_HOSTNAME: "{{ _postgres_hostname }}"
           DB_PORT: "{{ _postgres_port | ansible.builtin.string }}"
           DB_USERNAME: "{{ _postgres_username }}"
@@ -84,10 +66,35 @@
           REDIS_PORT: "{{ _valkey_port | ansible.builtin.string }}"
           REDIS_PASSWORD: "{{ _valkey_password }}"
 
+          IMMICH_CONFIG_BACKUP_DATABASE_ENABLED: "false"
+
+          IMMICH_CONFIG_FFMPEG_ACCEL: qsv
+          IMMICH_CONFIG_FFMPEG_ACCEPTED_VIDEO_CODECS: h264,hevc
+          IMMICH_CONFIG_FFMPEG_TONEMAP: reinhard
+
+          IMMICH_CONFIG_INTEGRITY_CHECKS_CHECKSUM_FILES_ENABLED: "false"
+
+          IMMICH_CONFIG_MACHINE_LEARNING_CLIP_MODEL_NAME: ViT-B-16-SigLIP2__webli
+          IMMICH_CONFIG_MACHINE_LEARNING_OCR_MODEL_NAME: PP-OCRv6_medium
+
+          IMMICH_CONFIG_NEW_VERSION_CHECK_ENABLED: "false"
+
+          IMMICH_CONFIG_OAUTH_ENABLED: "true"
+          IMMICH_CONFIG_OAUTH_BUTTON_TEXT: "Login with {{ oidc_provider | ansible.builtin.title }}"
+          IMMICH_CONFIG_OAUTH_CLIENT_ID: "{{ application }}"
+          IMMICH_CONFIG_OAUTH_CLIENT_SECRET: "{{ oidc_auth.immich.secret }}"
+          IMMICH_CONFIG_OAUTH_ISSUER_URL: "{{ oidc_discovery_url }}"
+          IMMICH_CONFIG_PASSWORD_LOGIN_ENABLED: "false"
+
+          IMMICH_CONFIG_SERVER_EXTERNAL_DOMAIN: "https://{{ application }}.{{ common_tld }}"
+
+          IMMICH_CONFIG_STORAGE_TEMPLATE_ENABLED: "true"
+          IMMICH_CONFIG_STORAGE_TEMPLATE_TEMPLATE: "{% raw %}{{y}}/{{MM}}/{{filename}}{% endraw %}"
+
           TZ: "{{ common_timezone }}"
         volumes:
-          - "{{ config_directory }}/immich-config.json:/immich-config.json"
           - "{{ common_directory_photos }}/Immich:/data"
+          - "{{ config_directory }}/cache:/cache"
           - /etc/localtime:/etc/localtime:ro
         device:
           - /dev/dri:/dev/dri
@@ -117,7 +124,7 @@
         name: podman_container
       vars:
         container_name: "{{ application }}-machine-learning"
-        image: ghcr.io/immich-app/immich-machine-learning:v3.4.3-openvino
+        image: ghcr.io/immich-app/immich-machine-learning:v4.0.1-openvino
         env:
           # Legacy PP-OCRv5 recognition fails OpenVINO shape validation: https://github.com/immich-app/immich/issues/33546
           MACHINE_LEARNING_MODEL_REVISION: v2

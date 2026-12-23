@@ -60,6 +60,7 @@ borgmatic_backups:
       - "/mnt/source/plex/Library/Application Support/Plex Media Server/Drivers"
       - "/mnt/source/plex/Library/Application Support/Plex Media Server/Logs"
       - "/mnt/source/renovate"
+      - "/mnt/source/immich/cache"
       - "/mnt/source/immich/ml-cache"
       - "/mnt/source/basalt/data/.cache"
       - "/mnt/source/basalt/models"
