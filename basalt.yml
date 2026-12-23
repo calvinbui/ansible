@@ -5,7 +5,7 @@
   vars:
     application: basalt
 
-    basalt_version: v0.10.0
+    basalt_version: v0.11.0
     basalt_models:
       - name: "{{ ai_local_model.name }}"
         hf_repo: SC117/Qwen4-35B-A3B-abliterated-Basalt
