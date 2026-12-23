@@ -88,7 +88,7 @@
         name: podman_container
       vars:
         container_name: "{{ application }}-rag-api"
-        image: ghcr.io/danny-avila/librechat-rag-api-dev@sha256:0a768a239df32bd47312de8a9a6107e5e43e3601f5296d1c7811e629eb325e03
+        image: ghcr.io/danny-avila/librechat-rag-api-dev@sha256:edc46f5df30ed1515169328816f7a07f30b0aa94a038fd4e21e7f8a9eadd4c61
         blackbox:
           protocol: http
           host: "{{ application }}-rag-api.{{ common_local_tld }}:8000"
