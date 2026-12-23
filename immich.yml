@@ -91,6 +91,8 @@
           IMMICH_CONFIG_STORAGE_TEMPLATE_ENABLED: "true"
           IMMICH_CONFIG_STORAGE_TEMPLATE_TEMPLATE: "{% raw %}{{y}}/{{MM}}/{{filename}}{% endraw %}"
 
+          IMMICH_CONFIG_THEME_CUSTOM_CSS: '.license-status, a[href^="/admin/backups"] { display: none !important; }'
+
           TZ: "{{ common_timezone }}"
         volumes:
           - "{{ common_directory_photos }}/Immich:/data"
