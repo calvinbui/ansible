@@ -3,7 +3,7 @@
 - hosts: homeserver
 
   vars:
-    application: flaresolverr
+    application: byparr
 
     container_network: "{{ networks.pub }}"
 
@@ -12,11 +12,12 @@
       ansible.builtin.include_role:
         name: podman_container
       vars:
-        image: ghcr.io/flaresolverr/flaresolverr:v3.5.2
-        env:
-          TEST_URL: "https://{{ common_tld }}"
-          TZ: "{{ common_timezone }}"
+        image: ghcr.io/thephaseless/byparr:3.1.1
+        shm_size: 1g
+        tmpfs:
+          /tmp: rw,exec,mode=1777,size=1G
         blackbox:
           protocol: http
           host: "{{ application }}.{{ common_local_tld }}:8191"
-          path: /health
+          # /health launches a browser on every request
+          path: /docs

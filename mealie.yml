@@ -46,7 +46,7 @@
           ALLOW_PASSWORD_LOGIN: "false"
 
           ## Scraper
-          SCRAPER_FLARESOLVERR_URL: "http://flaresolverr:8191"
+          SCRAPER_FLARESOLVERR_URL: "http://byparr:8191"
 
           ## Database
           DB_ENGINE: postgres

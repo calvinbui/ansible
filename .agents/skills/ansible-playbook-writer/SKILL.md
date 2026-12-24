@@ -104,7 +104,7 @@ env:
 - Keep ordinary services as root playbooks. The only service role, `roles/sonarr`, exists because `sonarr.yml` instantiates it twice (sonarr and sonarr-anime); create a role only for that multi-instance case.
 - Canonical task order: create folders → database roles → write config files (`notify: Restart`) → `Create container` → post-start `containers.podman.podman_container_exec` tasks. A config file may precede the database roles only when it references none of their `_`-prefixed facts; any file templating `_postgres_*`/`_valkey_*` facts must come after the roles that export them (`authelia.yml`, `grafana.yml`, `immich.yml`).
 - Name the primary directory task `Create config folder` whether or not it loops over several paths (`librechat.yml`, `home-assistant-mcp.yml` loop under the singular name); the plural `Create config folders` is a tolerated minority variant. Give additional directories short descriptive names in the same style (`Create tokens folder`).
-- Do not create directories for stateless services — the smallest playbooks (`it-tools.yml`, `flaresolverr.yml`, `dozzle.yml`, `whodb.yml`) have no file tasks at all.
+- Do not create directories for stateless services — the smallest playbooks (`it-tools.yml`, `byparr.yml`, `dozzle.yml`, `whodb.yml`) have no file tasks at all.
 - Store config and application state beneath `{{ config_directory }}`. Mount bulk or shared data — media, photos, downloads, backups — from the shared `common_directory_*` variables, as `plex.yml` and `immich.yml` do.
 - Manage repeated resources as data in the application's native catalog or an Ansible loop. Adding another model, backend, or similar item should not require another set of download and configuration tasks; prefer native download and checksum support when available.
 - Match directory owner/group to the image runtime UID/GID and the nearest comparable playbook. Do not guess between `common_user`/`common_group`, `common_user_id`/`common_group_id`, `common_root_id`/`common_root_group`, literal `root`, or image-specific UIDs such as `"65534"` — copy the exact pair from precedent.
@@ -213,7 +213,7 @@ homepage:
 
 ## Minimal Template
 
-Use this only after adapting it to the nearest tracked examples. The smallest real playbooks (`it-tools.yml`, `whodb.yml`, `flaresolverr.yml`, `dozzle.yml`) are exactly a vars block plus one `Create container` task:
+Use this only after adapting it to the nearest tracked examples. The smallest real playbooks (`it-tools.yml`, `whodb.yml`, `byparr.yml`, `dozzle.yml`) are exactly a vars block plus one `Create container` task:
 
 ```yaml
 ---
