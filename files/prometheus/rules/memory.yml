@@ -25,11 +25,13 @@ groups:
           description: *available_memory
       -
         alert: SwapUsageHigh
-        expr: (node_memory_SwapTotal_bytes - node_memory_SwapFree_bytes) / node_memory_SwapTotal_bytes > 0.5
+        expr: >-
+          (node_memory_SwapTotal_bytes - node_memory_SwapFree_bytes) / node_memory_SwapTotal_bytes > 0.5
+          and rate(node_vmstat_pswpin[5m]) > 256
         for: 15m
         annotations:
           summary: Swap Usage High
-          description: "Swap usage is {{ $value | humanizePercentage }} - system may be thrashing"
+          description: "Swap usage is {{ $value | humanizePercentage }} and memory is being read back from it - system may be thrashing"
       -
         alert: SwapUsageCritical
         expr: (node_memory_SwapTotal_bytes - node_memory_SwapFree_bytes) / node_memory_SwapTotal_bytes > 0.8
