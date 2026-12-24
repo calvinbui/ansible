@@ -34,11 +34,13 @@ groups:
           description: "Swap usage is {{ $value | humanizePercentage }} and memory is being read back from it - system may be thrashing"
       -
         alert: SwapUsageCritical
-        expr: (node_memory_SwapTotal_bytes - node_memory_SwapFree_bytes) / node_memory_SwapTotal_bytes > 0.8
+        expr: >-
+          (node_memory_SwapTotal_bytes - node_memory_SwapFree_bytes) / node_memory_SwapTotal_bytes > 0.8
+          and node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.2
         for: 10m
         annotations:
           summary: Swap Usage Critical
-          description: "Swap usage is {{ $value | humanizePercentage }} - severe memory pressure"
+          description: "Swap usage is {{ $value | humanizePercentage }} and available memory is low - severe memory pressure"
       -
         alert: MemoryHardwareCorrupted
         expr: node_memory_HardwareCorrupted_bytes > 0
