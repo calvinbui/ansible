@@ -108,7 +108,7 @@
           TZ: "{{ common_timezone }}"
 
           SAMBA_LOG_LEVEL: "1"
-          SAMBA_HOSTS_ALLOW: "{{ networks.user.subnet | ansible.utils.ipaddr('subnet') }}"
+          SAMBA_HOSTS_ALLOW: "127.0.0.1 {{ networks.user.subnet | ansible.utils.ipaddr('subnet') }}"
         volumes:
           - "{{ config_directory }}/config:/data"
           - "{{ common_directory_storage }}:/files"
