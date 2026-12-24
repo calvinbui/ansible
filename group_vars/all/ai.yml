@@ -30,8 +30,13 @@ ai_embedding_model:
   dimensions: 1024
   hf_repo: Qwen/Qwen3-Embedding-0.6B-GGUF:Q8_0
 
-ai_local_model:
-  name: qwen4-35b-a3b-abliterated
+ai_local_models:
+  qwen4:
+    name: qwen4-35b-a3b-abliterated
+    label: Qwen4 35B Abliterated
+  mistral5:
+    name: mistral-5-nano-95b-a7b-uncensored
+    label: Mistral 5 Nano Uncensored
 
 basalt_api_key: !vault |
   $ANSIBLE_VAULT;1.1;AES256

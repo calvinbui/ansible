@@ -147,9 +147,11 @@
               - name: {{ ai_embedding_model.name | ansible.builtin.to_json }}
                 provider:
                   reference: llama-cpp
-              - name: {{ ai_local_model.name | ansible.builtin.to_json }}
+          {% for model in ai_local_models.values() %}
+              - name: {{ model.name | ansible.builtin.to_json }}
                 provider:
                   reference: basalt
+          {% endfor %}
 
           mcp:
             port: 8000

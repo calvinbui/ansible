@@ -7,7 +7,7 @@
 
     basalt_version: v0.11.0
     basalt_models:
-      - name: "{{ ai_local_model.name }}"
+      - name: "{{ ai_local_models.qwen4.name }}"
         hf_repo: SC117/Qwen4-35B-A3B-abliterated-Basalt
         revision: d058455920332244d3c82aafba8640d805dbbeef
         filename: Qwen4-35B-A3B-abliterated-NVFP4.basalt
@@ -17,6 +17,19 @@
           ple-io: ram
           vision: dynamic
           pool-affinity: p-cores
+          conversation-cache-mib: 65536
+          conversation-cache-min-free-mib: 32768
+          conversation-cache-slots: 32
+          conversation-cache-min-tokens: 16384
+          conversation-cache-eviction: value
+      - name: "{{ ai_local_models.mistral5.name }}"
+        hf_repo: samurai-hps/NemoChonk-Nano-95B-A7B-Uncensored-MXFP4-Basalt
+        revision: 69b312ca995061614b5727211a4f8d3ac8fb228c
+        filename: NemoChonk-Nano-95B-A7B-Uncensored-MXFP4-MTP.basalt
+        settings:
+          max-context: 786432
+          kv: int8
+          vision: dynamic
           conversation-cache-mib: 65536
           conversation-cache-min-free-mib: 32768
           conversation-cache-slots: 32
@@ -58,7 +71,7 @@
         path: "{{ config_directory }}/repo"
         state: build
         build:
-          extra_args: --build-arg BASALT_MODELS=qwen4exp
+          extra_args: --build-arg BASALT_MODELS=qwen4exp;mistral5
 
     - name: Look up model checksums on Hugging Face
       ansible.builtin.uri:

@@ -282,10 +282,10 @@
                 baseURL: "{{ ai_openai_base_url }}"
                 streamRate: 0
                 models:
-                  default: [{{ ai_local_model.name | ansible.builtin.to_json }}]
+                  default: {{ ai_local_models.values() | map(attribute='name') | list | ansible.builtin.to_json }}
                   fetch: false
                 titleConvo: true
-                titleModel: {{ ai_local_model.name | ansible.builtin.to_json }}
+                titleModel: current_model
 
           modelSpecs:
             enforce: true
@@ -302,13 +302,15 @@
                   model: {{ model.name | ansible.builtin.to_json }}
                   web_search: true
           {% endfor %}
+          {% for model in ai_local_models.values() %}
               -
-                name: {{ ai_local_model.name | ansible.builtin.to_json }}
-                label: "Qwen4 35B Abliterated"
+                name: {{ model.name | ansible.builtin.to_json }}
+                label: {{ model.label | ansible.builtin.to_json }}
                 preset:
                   endpoint: AgentGateway
-                  model: {{ ai_local_model.name | ansible.builtin.to_json }}
+                  model: {{ model.name | ansible.builtin.to_json }}
                   maxContextTokens: 786432
+          {% endfor %}
 
         dest: "{{ config_directory }}/librechat.yaml"
         owner: "{{ common_user }}"
