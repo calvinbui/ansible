@@ -35,6 +35,7 @@
     local: true
     ip:
       - "{{ network_entry.ip }}"
+    cnames: "{{ cnames | ansible.builtin.default(omit) }}"
     hardware_addr: "{{ network_entry.mac }}"
     description: "{{ network_entry.description | ansible.builtin.default(container_name) | ansible.builtin.default(application) }} - Podman"
     reload: true
