@@ -100,7 +100,7 @@
         name: podman_container
       vars:
         container_name: "{{ application }}"
-        image: ghcr.io/homeassistant-ai/ha-mcp:9.5.0
+        image: ghcr.io/homeassistant-ai/ha-mcp:10.0.0
         command: ha-mcp-oidc
         env:
           HOMEASSISTANT_URL: "http://home-assistant:8123"
