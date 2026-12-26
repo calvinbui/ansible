@@ -24,6 +24,15 @@
         group: "{{ common_group }}"
         mode: "0771"
 
+    - name: Copy overlay font
+      ansible.builtin.copy:
+        src: "{{ files_directory }}/Lato-Black.ttf"
+        dest: "{{ config_directory }}/Lato-Black.ttf"
+        owner: "{{ common_user }}"
+        group: "{{ common_group }}"
+        mode: "0644"
+      notify: Restart
+
     - name: Create config
       ansible.builtin.copy:
         content: |
@@ -33,6 +42,15 @@
             outdoor_mosaic: video
             kai_bedroom: video
             cot: video
+
+          # the same date/time overlay as the UniFi cameras, scaled to the height of the video
+          ffmpeg:
+            osd: >-
+              -vaapi_device /dev/dri/renderD128
+              -vf "drawbox=x=ih/360:y=ih/360:w=ih*43/120:h=ih*23/720:color=0x101010@0.62:t=fill,
+              drawtext=fontfile=/config/Lato-Black.ttf:fontsize=h*7/240:fontcolor=white:y_align=baseline:x=h*131/720-text_w/2:y=h*7/240:text='%{localtime\:%F  %r}',
+              format=nv12,hwupload"
+              -enc_time_base 1:90000 -c:v h264_vaapi -sei:v 0 -bf 0 -g 10 -b:v 2M -copyinkf:a
 
           streams:
             backyard: rtsp://{{ networks.iot.subnet | ansible.utils.nthhost(255) }}:7447/AKV6ed7s96ojGDU0
@@ -47,8 +65,11 @@
             upstairs_hallway: rtsp://{{ networks.iot.subnet | ansible.utils.nthhost(255) }}:7447/QGDEqJaMlkK8volh
 
             # LeapFrog LF925HD cameras
-            kai_bedroom: rtsp://leapfrog-bridge.{{ common_local_tld }}:8554/leapfrog_1
-            cot: rtsp://leapfrog-bridge.{{ common_local_tld }}:8554/leapfrog_2
+            kai_bedroom_raw: rtsp://leapfrog-bridge.{{ common_local_tld }}:8554/leapfrog_1
+            cot_raw: rtsp://leapfrog-bridge.{{ common_local_tld }}:8554/leapfrog_2
+
+            kai_bedroom: ffmpeg:kai_bedroom_raw#input=rtsp#video=osd#audio=copy
+            cot: ffmpeg:cot_raw#input=rtsp#video=osd#audio=copy
 
             # driveway is H.265, which the outdoor mosaic can't decode reliably from mid-stream
             driveway_h264: ffmpeg:driveway#video=h264#hardware
@@ -89,7 +110,8 @@
               -an -c:v h264_vaapi -profile:v main -bf 0 -g 5 -b:v 1500k -maxrate 2M -bufsize 2M
               -f nut -write_index 0 pipe:1
 
-            reolink_doorbell:
+            reolink_doorbell: ffmpeg:reolink_doorbell_raw#input=rtsp#video=osd#bitrate=1M#audio=copy
+            reolink_doorbell_raw:
               - rtsp://admin:{{ reolink_doorbell_password }}@reolink-doorbell.{{ common_local_tld }}:554/h264Preview_01_sub
         dest: "{{ config_directory }}/go2rtc.yaml"
         mode: "0660"
@@ -113,6 +135,11 @@
       vars:
         image: ghcr.io/alexxit/go2rtc:1.11.0-hardware
         ip: "{{ container_network.subnet | ansible.utils.nthhost(102) }}"
+        # UniFi Protect needs a different hostname for each camera it adds from go2rtc
+        cnames:
+          - "doorbell-cam.{{ common_local_tld }}"
+          - "kai-cam.{{ common_local_tld }}"
+          - "cot-cam.{{ common_local_tld }}"
         privileged: true
         env:
           TZ: "{{ common_timezone }}"
