@@ -44,13 +44,14 @@
             cot: video
 
           # the same date/time overlay as the UniFi cameras, scaled to the height of the video
+          # -map stops ffmpeg from sending only audio, which viewers don't recover from, when a camera drops out
           ffmpeg:
             osd: >-
               -vaapi_device /dev/dri/renderD128
               -vf "drawbox=x=ih/360:y=ih/360:w=ih*43/120:h=ih*23/720:color=0x101010@0.62:t=fill,
               drawtext=fontfile=/config/Lato-Black.ttf:fontsize=h*7/240:fontcolor=white:y_align=baseline:x=h*131/720-text_w/2:y=h*7/240:text='%{localtime\:%F  %r}',
               format=nv12,hwupload"
-              -enc_time_base 1:90000 -c:v h264_vaapi -sei:v 0 -bf 0 -g 10 -b:v 2M -copyinkf:a
+              -map 0:v -map 0:a? -enc_time_base 1:90000 -c:v h264_vaapi -sei:v 0 -bf 0 -g 10 -b:v 2M -copyinkf:a
 
           streams:
             backyard: rtsp://{{ networks.iot.subnet | ansible.utils.nthhost(255) }}:7447/AKV6ed7s96ojGDU0
