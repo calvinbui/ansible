@@ -65,12 +65,9 @@
             rear_balcony: rtsp://{{ networks.iot.subnet | ansible.utils.nthhost(255) }}:7447/E82ebu7JnaHYUv9u
             upstairs_hallway: rtsp://{{ networks.iot.subnet | ansible.utils.nthhost(255) }}:7447/QGDEqJaMlkK8volh
 
-            # LeapFrog LF925HD cameras
-            kai_bedroom_raw: rtsp://leapfrog-bridge.{{ common_local_tld }}:8554/leapfrog_1
-            cot_raw: rtsp://leapfrog-bridge.{{ common_local_tld }}:8554/leapfrog_2
-
-            kai_bedroom: ffmpeg:kai_bedroom_raw#input=rtsp#video=osd#audio=copy
-            cot: ffmpeg:cot_raw#input=rtsp#video=osd#audio=copy
+            # LeapFrog LF925HD cameras, which already have the overlay
+            kai_bedroom: rtsp://leapfrog-bridge.{{ common_local_tld }}:8554/leapfrog_1
+            cot: rtsp://leapfrog-bridge.{{ common_local_tld }}:8554/leapfrog_2
 
             # driveway is H.265, which the outdoor mosaic can't decode reliably from mid-stream
             driveway_h264: ffmpeg:driveway#video=h264#hardware
