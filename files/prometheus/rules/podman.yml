@@ -16,7 +16,10 @@ groups:
         for: 5m
         annotations:
           summary: "Container is not running"
-          description: "Container {{ $labels.name }} ({{ $labels.image }}) has been in a non-running state ({{ $value }}) for 5 minutes.\nState codes: -1=unknown, 3=stopped, 4=paused, 5=exited."
+          description: >-
+            Container {{ $labels.name }} ({{ $labels.image }}) has been in the
+            '{{ if eq $value 3.0 }}stopped{{ else if eq $value 4.0 }}paused{{ else if eq $value 5.0 }}exited{{ else if eq $value 6.0 }}removing{{ else if eq $value 7.0 }}stopping{{ else }}unknown{{ end }}'
+            state for 5 minutes.
 
       - alert: PodmanContainerUnhealthy
         expr: podman_container_health == 1
