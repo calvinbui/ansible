@@ -9,18 +9,9 @@ ai_models:
   haiku:
     name: claude-haiku-5-5
     label: Claude Haiku 5.5
-  sonnet:
-    name: claude-sonnet-5-5
-    label: Claude Sonnet 5.5
   opus:
     name: claude-opus-5-6
     label: Claude Opus 5.6
-  opus48:
-    name: claude-opus-4-8
-    label: Claude Opus 4.8
-  fable:
-    name: claude-fable-5-2
-    label: Claude Fable 5.2
 
 ai_default_model: "{{ ai_models.opus.name }}"
 ai_small_model: "{{ ai_models.haiku.name }}"
