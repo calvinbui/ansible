@@ -34,6 +34,131 @@ cards:
             .pictureinpicture {display: none}
             .mode {display: none}
             video {aspect-ratio: 16 / 9; object-fit: contain}
+      - type: custom:layout-card
+        layout_type: custom:grid-layout
+        layout: &leapfrog_light_layout
+          grid-template-columns: minmax(0, 1fr) 124px
+          grid-column-gap: 8px
+          margin: 0 -4px
+          padding: 0
+          card_margin: 0
+        cards:
+          - entity: light.kai_s_bedroom_night_light
+            <<: &leapfrog_light
+              type: custom:button-card
+              template: card_light
+              variables:
+                ulm_card_light_name: Light
+                ulm_card_light_icon: mdi:lightbulb-night
+                ulm_card_light_enable_slider: true
+                ulm_card_light_enable_horizontal: true
+          - entity: switch.kai_s_bedroom_night_light_auto_brightness
+            <<: &leapfrog_auto
+              type: custom:button-card
+              template: card_input_boolean
+              variables:
+                ulm_card_input_boolean_name: Auto
+                ulm_card_input_boolean_icon: mdi:brightness-auto
+                ulm_card_input_boolean_color: yellow
+      - entity: select.kai_s_bedroom_sound
+        variables:
+          player: media_player.kai_s_bedroom_sounds
+        <<: &leapfrog_sound
+          type: custom:button-card
+          show_icon: false
+          show_name: false
+          show_state: false
+          triggers_update:
+            - "[[[ return variables.player ]]]"
+          tap_action:
+            action: none
+          styles:
+            grid:
+              - grid-template-areas: "'sound volume'"
+              - grid-template-columns: 1fr 1fr
+            card:
+              - border-radius: var(--border-radius)
+              - box-shadow: var(--box-shadow)
+              - padding: 12px
+          custom_fields:
+            sound:
+              card:
+                type: custom:button-card
+                entity: "[[[ return entity.entity_id ]]]"
+                icon: "[[[ return entity.state === 'off' ? 'mdi:volume-off' : 'mdi:volume-high' ]]]"
+                name: "[[[ return entity.state === 'off' ? 'Sound' : hass.formatEntityState(entity) ]]]"
+                show_label: true
+                label: >-
+                  [[[
+                    if (entity.state === 'off') return 'Off';
+                    return Math.round(states[variables.player].attributes.volume_level * 100) + '%';
+                  ]]]
+                variables:
+                  player: "[[[ return variables.player ]]]"
+                triggers_update:
+                  - "[[[ return variables.player ]]]"
+                # The player's own play action can start all the melodies.
+                tap_action:
+                  action: perform-action
+                  perform_action: select.select_option
+                  target:
+                    entity_id: "[[[ return entity.entity_id ]]]"
+                  data:
+                    option: "[[[ return entity.state === 'off' ? 'white_noise' : 'off' ]]]"
+                hold_action:
+                  action: more-info
+                styles:
+                  grid:
+                    - grid-template-areas: "'i n' 'i l'"
+                    - grid-template-columns: min-content 1fr
+                  card:
+                    - background: none
+                    - box-shadow: none
+                    - border: none
+                    - padding: 0
+                  img_cell:
+                    - width: 42px
+                    - height: 42px
+                    - border-radius: 50%
+                    - background-color: >-
+                        [[[ return entity.state === 'off' ? 'rgba(var(--color-theme),0.05)' : 'rgba(var(--color-blue),0.2)' ]]]
+                  icon:
+                    - width: 20px
+                    - color: >-
+                        [[[ return entity.state === 'off' ? 'rgba(var(--color-theme),0.2)' : 'rgba(var(--color-blue),1)' ]]]
+                  name:
+                    - justify-self: start
+                    - align-self: end
+                    - margin-left: 12px
+                    - font-size: 14px
+                    - font-weight: bold
+                  label:
+                    - justify-self: start
+                    - align-self: start
+                    - margin-left: 12px
+                    - font-size: 12px
+                    - font-weight: bolder
+                    - filter: opacity(40%)
+            volume:
+              card:
+                type: custom:my-slider
+                entity: "[[[ return variables.player ]]]"
+                radius: 14px
+                height: 42px
+                mainSliderColor: rgba(var(--color-blue),1)
+                secondarySliderColor: rgba(var(--color-blue),0.2)
+                mainSliderColorOff: rgba(var(--color-theme),0.05)
+                secondarySliderColorOff: rgba(var(--color-theme),0.05)
+                thumbColor: rgba(var(--color-blue),1)
+                thumbHorizontalPadding: 0px
+                thumbVerticalPadding: 0px
+                thumbWidth: 12px
+                card_mod:
+                  style: |
+                    ha-card {
+                      border-radius: 14px;
+                      box-shadow: none;
+                    }
 
   - type: vertical-stack
     cards:
@@ -42,3 +167,15 @@ cards:
         name: Cot
       - url: cot
         <<: *leapfrog_camera
+      - type: custom:layout-card
+        layout_type: custom:grid-layout
+        layout: *leapfrog_light_layout
+        cards:
+          - entity: light.cot_night_light
+            <<: *leapfrog_light
+          - entity: switch.cot_night_light_auto_brightness
+            <<: *leapfrog_auto
+      - entity: select.cot_sound
+        variables:
+          player: media_player.cot_sounds
+        <<: *leapfrog_sound
