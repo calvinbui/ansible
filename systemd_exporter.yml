@@ -43,6 +43,7 @@
   vars:
     systemd_exporter_version: 0.7.0
     systemd_exporter_install_dir: /usr/local/bin
+    systemd_exporter_url: "https://github.com/prometheus-community/systemd_exporter/releases/download/v{{ systemd_exporter_version }}/systemd_exporter-{{ systemd_exporter_version }}.linux-arm64.tar.gz"
 
   handlers:
     - name: Restart
@@ -50,10 +51,16 @@
         name: systemd_exporter
         state: restarted
 
+    - name: Restart restore-systemd-exporter
+      ansible.builtin.systemd_service:
+        name: restore-systemd-exporter
+        state: restarted
+        daemon_reload: true
+
   tasks:
     - name: Download systemd_exporter
       ansible.builtin.unarchive:
-        src: "https://github.com/prometheus-community/systemd_exporter/releases/download/v{{ systemd_exporter_version }}/systemd_exporter-{{ systemd_exporter_version }}.linux-arm64.tar.gz"
+        src: "{{ systemd_exporter_url }}"
         dest: "{{ systemd_exporter_install_dir }}"
         remote_src: true
         extra_opts:
@@ -89,3 +96,58 @@
         enabled: true
         state: started
         daemon_reload: true
+
+    # UniFi OS updates remove /usr/local, but keep /data and /etc/systemd/system
+    - name: Restore systemd_exporter after UniFi OS updates
+      when: inventory_hostname in groups['nvr']
+      block:
+        - name: Copy restore script
+          ansible.builtin.copy:
+            content: |
+              #!/bin/bash
+              set -euo pipefail
+
+              if [ ! -x {{ systemd_exporter_install_dir }}/systemd_exporter ]; then
+                tmp=$(mktemp -d)
+                trap 'rm -rf "$tmp"' EXIT
+                curl -fsSL "{{ systemd_exporter_url }}" | tar -xz -C "$tmp" --strip-components=1
+                install -m 0755 "$tmp/systemd_exporter" {{ systemd_exporter_install_dir }}/systemd_exporter
+                systemctl reset-failed systemd_exporter || true
+                systemctl restart systemd_exporter
+              fi
+            dest: /data/restore-systemd-exporter.sh
+            owner: root
+            group: root
+            mode: "0755"
+            validate: bash -n %s
+          notify: Restart restore-systemd-exporter
+
+        - name: Copy restore service file
+          ansible.builtin.copy:
+            content: |
+              [Unit]
+              Description=Restore systemd_exporter after UniFi OS updates
+              Wants=network-online.target
+              After=network-online.target
+              StartLimitIntervalSec=0
+
+              [Service]
+              Type=oneshot
+              RemainAfterExit=yes
+              ExecStart=/data/restore-systemd-exporter.sh
+              Restart=on-failure
+              RestartSec=60
+
+              [Install]
+              WantedBy=multi-user.target
+            dest: /etc/systemd/system/restore-systemd-exporter.service
+            owner: root
+            group: root
+            mode: "0644"
+          notify: Restart restore-systemd-exporter
+
+        - name: Ensure restore service is enabled on boot
+          ansible.builtin.systemd_service:
+            name: restore-systemd-exporter
+            enabled: true
+            daemon_reload: true
