@@ -24,8 +24,8 @@
   Zeekr stop automation enforces), until it has the energy to reach its limit (100 kWh pack, 90%
   charger efficiency). This holds back export so the battery still fills by 17:00 with the car
   charging.
-  Aircon: sensor.evening_forecast_temperature above 27 C adds 2 kWh per degree (measured over hot
-  nights) to the first night's load, spread over 21:00-02:00, so a hot evening holds back battery
+  Aircon: sensor.evening_forecast_temperature above 24 C adds 2 kWh per degree (measured over
+  December's warm nights) to the first night's load, spread over 21:00-02:00, so a hot evening holds back battery
   whether or not anyone is home yet. Returns JSON.
 #}
 {% macro battery_export_plan() %}
@@ -42,7 +42,7 @@
   {%- set drop_avg = state_attr('sensor.house_load_profile', 'night_drop_avg_pct') | float(0) %}
   {%- set factor = (drop_max / 100 * cap * eff / night_avg) if drop_max > 0 and night_avg > 0 else fallback %}
   {%- set factor_typical = (drop_avg / 100 * cap * eff / night_avg) if drop_avg > 0 and night_avg > 0 else factor %}
-  {%- set aircon_kwh = 2 * ([(states('sensor.evening_forecast_temperature') | float(0)) - 27, 0] | max) %}
+  {%- set aircon_kwh = 2 * ([(states('sensor.evening_forecast_temperature') | float(0)) - 24, 0] | max) %}
   {%- set car_kw = 2.3 %}
   {%- set car_level = states('sensor.garage_zeekr_7x_awd_battery_level') | float(none) %}
   {%- set car_limit = states('number.garage_zeekr_7x_awd_charging_limit') | float(none) %}

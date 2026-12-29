@@ -969,8 +969,8 @@
            and states('sensor.grid_power_export') | float(0)
                >= states('sensor.eastron_sdm120ct_40ma_export_power_limit_setpoint') | float(5300) - 300 }}
 
-  # Average forecast temperature from 17:00 to 22:00 (today, or tomorrow after 22:00). Hot evenings
-  # (above ~27 C) mean aircon overnight: the last 12 nights used about 2 kWh more per degree above 27.
+  # Average forecast temperature from 17:00 to 22:00 (today, or tomorrow after 22:00). Warm evenings
+  # (above ~24 C) mean aircon overnight: December nights used about 2 kWh more per degree above 24.
   # Used by the battery_export_plan macro as an aircon allowance. weather entities no longer carry the
   # forecast, so it is fetched hourly with weather.get_forecasts.
 -
