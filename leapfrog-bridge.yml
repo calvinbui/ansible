@@ -47,7 +47,6 @@
       containers.podman.podman_image:
         name: "{{ application }}"
         path: "{{ config_directory }}/repo/bridge/docker"
-        platform: linux/arm64
         state: build
         force: true
 
