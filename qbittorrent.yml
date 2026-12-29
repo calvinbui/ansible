@@ -106,17 +106,17 @@
           BitTorrent.Session\BTProtocol: Both # Peer connection protocol
 
           ## Listening Port
-          BitTorrent.Session\Port: 10033 # Port used for incoming connections, forwarded by Windscribe
+          BitTorrent.Session\Port: 11240 # Port used for incoming connections, forwarded by Windscribe
 
           ## Connection Limits
-          BitTorrent.Session\MaxConnections: 500 # Global maximum number of connections
-          BitTorrent.Session\MaxConnectionsPerTorrent: 100 # Maximum number of connections per torrent
+          BitTorrent.Session\MaxConnections: -1 # Global maximum number of connections
+          BitTorrent.Session\MaxConnectionsPerTorrent: -1 # Maximum number of connections per torrent
           BitTorrent.Session\MaxUploads: -1 # Global maximum number of upload slots
           BitTorrent.Session\MaxUploadsPerTorrent: -1 # Maximum number of upload slots per torrent
 
           # Speed
           ## Global Rate Limits
-          BitTorrent.Session\GlobalUPSpeedLimit: 5000 # Upload, about 40% of the 100 Mbit/s NBN upload
+          BitTorrent.Session\GlobalUPSpeedLimit: 0 # Upload (unlimited)
 
           ## Alternative Rate Limits
           BitTorrent.Session\AlternativeGlobalUPSpeedLimit: 0 # Upload

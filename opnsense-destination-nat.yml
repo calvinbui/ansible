@@ -73,7 +73,7 @@
           interface: "{{ networks.vpn_windscribe_sydney.opnsense_identifier }}"
           source_net: any
           protocol: tcp/udp
-          port: "10033"
+          port: "11240"
           target: qbittorrent
           description: qBittorrent via Windscribe Sydney
           categories: ["{{ opnsense_firewall_categories.vpn.name }}"]
