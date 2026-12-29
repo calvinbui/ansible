@@ -18,6 +18,13 @@ groups:
           summary: "Service Not Running"
           description: "The service {{ $labels.name }} is not active on {{ $labels.instance }}"
       -
+        alert: SystemdExporterNutMonitorMissing
+        expr: up{job=~"systemd[-_]exporter"} == 1 unless on (instance) systemd_unit_state{name="nut-monitor.service"}
+        for: 15m
+        annotations:
+          summary: "nut-monitor Missing"
+          description: "nut-monitor is not installed on {{ $labels.instance }}, so it will not shut down cleanly in a power outage"
+      -
         alert: SystemdExporterNetavarkDHCPProxyRestarted
         expr: increase(systemd_service_restart_total{name="netavark-dhcp-proxy.service"}[1m]) > 0
         for: 1m
