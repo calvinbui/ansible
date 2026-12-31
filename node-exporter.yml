@@ -54,7 +54,7 @@
         name: podman_container
       vars:
         container_name: "node-exporter-textfiles-zfs-scrub"
-        image: docker.io/ixsystems/zfs:latest@sha256:34ac8e1a50d318092c3ef5fe070d48fccd57acad2e6245e6e8561a51560fd20c
+        image: docker.io/ixsystems/zfs:latest@sha256:56b0a50ec8604a5b0a615220eab661d6bcb1baaa9654ecc5fd609e5f6bab586a
         command: /zfs_scrub.sh
         stop_signal: "{{ signal_map['SIGKILL'] }}"
         volumes:
