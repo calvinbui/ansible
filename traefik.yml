@@ -94,7 +94,7 @@
         name: podman_container
       vars:
         container_name: "{{ application }}-logrotate"
-        image: ghcr.io/vegardit/traefik-logrotate:latest@sha256:7e2cae216cc4702eb67733934d48b1f661f770634b37302ca6fe252149946ca0
+        image: ghcr.io/vegardit/traefik-logrotate:latest@sha256:35c0fa283d29daa0582675691c78ecc5e878daf695fb39ca824b35c49fc12bae
         env:
           TZ: "{{ common_timezone }}"
 
