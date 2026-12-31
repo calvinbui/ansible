@@ -26,7 +26,7 @@
       ansible.builtin.include_role:
         name: podman_container
       vars:
-        image: ghcr.io/lemker/unifi-os-server:v2.0.0
+        image: ghcr.io/lemker/unifi-os-server:v2.1.0
         ip: "{{ container_network.subnet | ansible.utils.nthhost(31) }}"
         cgroupns: host
         pids_limit: 65536
