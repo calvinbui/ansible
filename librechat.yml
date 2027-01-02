@@ -151,7 +151,7 @@
               type: stdio
               command: uvx
               args:
-                - mcp-server-fetch==2026.12.25
+                - mcp-server-fetch==2027.1.1
               initTimeout: 120000
 
             actual-mcp-server:
